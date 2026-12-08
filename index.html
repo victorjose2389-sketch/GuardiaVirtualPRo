@@ -910,14 +910,13 @@
                   <option value="">Todos los tipos</option>
                   <option>Visitante</option>
                   <option>Residente</option>
-                  <option>Familiar</option>
-                  <option>Personal autorizado</option>
-                  <option>Personal del complejo</option>
-                  <option>Delivery</option>
-                  <option>Taxi / Uber</option>
+                  <option>Uber / Delivery</option>
                   <option>Seguridad preventiva</option>
                   <option>Aseo</option>
                   <option>Inspección (Corredor)</option>
+                  <option>Personal autorizado</option>
+                  <option>Personal del complejo</option>
+                  <option>Familiar</option>
                 </select>
               </div>
 
@@ -1583,17 +1582,16 @@
         <div>
           <label class="lbl">Tipo de ingreso</label>
           <select id="edit_tipo" class="inp">
-            <option>Visitante</option>
-            <option>Residente</option>
-            <option>Familiar</option>
-            <option>Personal autorizado</option>
-            <option>Personal del complejo</option>
-            <option>Delivery</option>
-            <option>Taxi / Uber</option>
-            <option>Seguridad preventiva</option>
-            <option>Aseo</option>
-            <option>Inspección (Corredor)</option>
-          </select>
+              <option>Visitante</option>
+              <option>Residente</option>
+              <option>Uber / Delivery</option>
+              <option>Seguridad preventiva</option>
+              <option>Aseo</option>
+              <option>Inspección (Corredor)</option>
+              <option>Personal autorizado</option>
+              <option>Personal del complejo</option>
+              <option>Familiar</option>
+            </select>
         </div>
 
         <div>
@@ -1618,11 +1616,16 @@
           <div>
             <label class="lbl">Status</label>
             <select id="edit_status" class="inp">
-              <option>Aprobado por llamada</option>
-              <option>En lista autorizada</option>
-              <option>Pendiente</option>
-              <option>Denegado</option>
-            </select>
+                <option>Residente</option>
+                <option>Aprobado por llamada</option>
+                <option>No aprobado (llamada)</option>
+                <option>Aprobado por residente</option>
+                <option>No aprobado por residente</option>
+                <option>Preaprobado</option>
+                <option>En lista autorizada</option>
+                <option>Pendiente</option>
+                <option>Denegado</option>
+              </select>
           </div>
         </div>
 
@@ -2665,7 +2668,7 @@
           btn.innerHTML = origHtml;
           btn.disabled = false;
 
-          const esCandidatoPersonal = (tipo === 'Visitante' || tipo === 'Uber / Delivery' || tipo === 'Inspección (Corredor)');
+          const esCandidatoPersonal = (tipo === 'Visitante' || tipo === 'Inspección (Corredor)');
           if (esCandidatoPersonal) {
             const guardarPA = confirm('¿Deseas guardar esta persona como Personal autorizado permanente?\n\nAceptar = Sí (ir a Personal autorizado)\nCancelar = No (solo queda en visitas)');
             if (guardarPA) {
