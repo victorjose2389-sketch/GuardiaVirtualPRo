@@ -654,15 +654,14 @@
               <div>
                 <label class="lbl !mt-0">Tipo de ingreso</label>
                 <select id="tipo" onchange="actualizarCampos()" class="inp">
-                  <option value="Visitante">Visitante</option>
                   <option value="Residente">Residente</option>
+                  <option value="Personal autorizado">Personal autorizado</option>
+                  <option value="Personal del complejo">Personal del complejo</option>
+                  <option value="Visitante">Visitante</option>
                   <option value="Uber / Delivery">Uber / Delivery</option>
                   <option value="Seguridad preventiva">Seguridad preventiva</option>
                   <option value="Aseo">Aseo</option>
                   <option value="Inspección (Corredor)">Inspección (Corredor)</option>
-                  <option value="Personal autorizado">Personal autorizado</option>
-                  <option value="Personal del complejo">Personal del complejo</option>
-                  <option value="Familiar">Familiar</option>
                 </select>
               </div>
 
@@ -908,14 +907,14 @@
                 <label class="lbl !mt-0">Tipo de ingreso (Trabajador)</label>
                 <select id="filtroTipo" onchange="filtrarVisitas()" class="inp">
                   <option value="">Todos los tipos</option>
-                  <option>Visitante</option>
                   <option>Residente</option>
+                  <option>Personal autorizado</option>
+                  <option>Personal del complejo</option>
+                  <option>Visitante</option>
                   <option>Uber / Delivery</option>
                   <option>Seguridad preventiva</option>
                   <option>Aseo</option>
                   <option>Inspección (Corredor)</option>
-                  <option>Personal autorizado</option>
-                  <option>Personal del complejo</option>
                   <option>Familiar</option>
                 </select>
               </div>
@@ -1582,14 +1581,14 @@
         <div>
           <label class="lbl">Tipo de ingreso</label>
           <select id="edit_tipo" class="inp">
-              <option>Visitante</option>
               <option>Residente</option>
+              <option>Personal autorizado</option>
+              <option>Personal del complejo</option>
+              <option>Visitante</option>
               <option>Uber / Delivery</option>
               <option>Seguridad preventiva</option>
               <option>Aseo</option>
               <option>Inspección (Corredor)</option>
-              <option>Personal autorizado</option>
-              <option>Personal del complejo</option>
               <option>Familiar</option>
             </select>
         </div>
@@ -2394,7 +2393,7 @@
       const statusSel = document.getElementById('status');
       const lblStatus = document.getElementById('lbl_status');
 
-      const esAutorizado = tipo === 'Personal autorizado' || tipo === 'Familiar';
+      const esAutorizado = tipo === 'Personal autorizado'; // Familiar ya no es item del registro de visitas
       const esComplejo = tipo === 'Personal del complejo';
       const esResidente = tipo === 'Residente';
       const esUberDelivery = tipo === 'Uber / Delivery';
@@ -2405,7 +2404,8 @@
       document.getElementById('secPersonalComplejo').classList.toggle('hidden', !esComplejo);
       document.getElementById('grupoNombre').classList.toggle('hidden', esAutorizado || esComplejo || esPreaprobadoSimple);
       document.getElementById('grupoCompania').classList.toggle('hidden', !esUberDelivery);
-      document.getElementById('grupoCasa').classList.toggle('hidden', esAutorizado || esComplejo || esPreaprobadoSimple);
+      // Para residente solo se elige el nombre (la casa se autocompleta y se oculta)
+      document.getElementById('grupoCasa').classList.toggle('hidden', esAutorizado || esComplejo || esPreaprobadoSimple || esResidente);
       document.getElementById('grupoVehiculoStatus').classList.toggle('hidden', esAutorizado || esComplejo || esResidente || esPreaprobadoSimple);
       document.getElementById('grupoMotivo').classList.toggle('hidden', esAutorizado || esComplejo || esResidente || esPreaprobadoSimple || esUberDelivery);
 
@@ -2451,8 +2451,7 @@
       }
 
       if (esResidente) {
-        lblCasa.textContent = 'Lagos / Casa';
-        lblNombre.textContent = 'Residente';
+        lblNombre.textContent = 'Residente (selecciona el nombre)';
         residentes.forEach(r => {
           [r.nombre1, r.nombre2].filter(Boolean).forEach(n => {
             lista.innerHTML += `<option value="${escaparHtml(n)}">${escaparHtml(n)} — ${escaparHtml(r.lago)}</option>`;
@@ -2462,17 +2461,16 @@
         if (lista.innerHTML) {
           lista.classList.remove('hidden');
           nomInput.classList.add('hidden');
+          // La casa se autocompleta internamente, no se muestra
           casaSel.classList.add('hidden');
-          casaLibre.classList.remove('hidden');
-          lblCasa.textContent = 'Lagos (autocompletado)';
+          casaLibre.classList.add('hidden');
           autoCompletarCasa();
         } else {
           lista.innerHTML = '<option value="">Sin residentes registrados. Ve a Lagos/Casas.</option>';
           lista.classList.remove('hidden');
           nomInput.classList.add('hidden');
           casaSel.classList.add('hidden');
-          casaLibre.classList.remove('hidden');
-          lblCasa.textContent = 'Lagos (registra residentes primero)';
+          casaLibre.classList.add('hidden');
         }
         return;
       }
@@ -2548,7 +2546,7 @@
     // ── GUARDAR VISITA (FIREBASE) ──
     function registrar() {
       const tipo = document.getElementById('tipo').value;
-      const esAutorizado = tipo === 'Personal autorizado' || tipo === 'Familiar';
+      const esAutorizado = tipo === 'Personal autorizado'; // Familiar no es item de registro de visitas
       const esComplejo = tipo === 'Personal del complejo';
       const esResidente = tipo === 'Residente';
       const esUberDelivery = tipo === 'Uber / Delivery';
