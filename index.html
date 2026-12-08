@@ -2697,11 +2697,19 @@
         'Denegado': { bg: 'bg-rose-50 text-rose-700 border-rose-100', dot: 'bg-rose-500' }
       };
 
+      const colorGuardia = (nombre) => {
+        const n = (nombre || '').trim().toLowerCase();
+        if (n.includes('enoc')) return { card: '!bg-blue-50 !border-blue-200', badge: 'bg-blue-100 text-blue-700 border-blue-200' };
+        if (n.includes('victor')) return { card: '!bg-orange-50 !border-orange-200', badge: 'bg-orange-100 text-orange-700 border-orange-200' };
+        return { card: '', badge: 'bg-slate-100 text-slate-600 border-slate-200' };
+      };
+
       filteredVisitas.forEach(v => {
         const est = colores[v.status] || { bg: 'bg-slate-50 text-slate-600 border-slate-100', dot: 'bg-slate-400' };
+        const g = colorGuardia(v.registradoPor);
 
         lista.innerHTML += `
-          <div class="card-item flex justify-between items-start gap-4">
+          <div class="card-item flex justify-between items-start gap-4 ${g.card}">
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="text-slate-800 text-sm font-bold tracking-tight truncate max-w-xs md:max-w-md">${escaparHtml(v.nombre)}</span>
@@ -2721,7 +2729,7 @@
                 ${v.vigencia ? `<span class="text-slate-600 font-semibold bg-slate-100 px-1.5 rounded">${escaparHtml(v.vigencia)}${v.vigenciaFin ? ' hasta ' + escaparHtml(v.vigenciaFin) : ''}</span>` : ''}
               </div>
               <div class="text-[10px] text-slate-400 mt-2 font-medium flex items-center gap-2">
-                <span>👮 ${escaparHtml(v.registradoPor)}</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${g.badge}">👮 ${escaparHtml(v.registradoPor)}</span>
                 <span>·</span>
                 <span>Turno: ${escaparHtml(v.turno)}</span>
                 <span>·</span>
