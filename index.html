@@ -654,16 +654,15 @@
               <div>
                 <label class="lbl !mt-0">Tipo de ingreso</label>
                 <select id="tipo" onchange="actualizarCampos()" class="inp">
-                  <option>Visitante</option>
-                  <option>Residente</option>
-                  <option>Familiar</option>
-                  <option>Personal autorizado</option>
-                  <option>Personal del complejo</option>
-                  <option>Delivery</option>
-                  <option>Taxi / Uber</option>
-                  <option>Seguridad preventiva</option>
-                  <option>Aseo</option>
-                  <option>Inspección (Corredor)</option>
+                  <option value="Visitante">Visitante</option>
+                  <option value="Residente">Residente</option>
+                  <option value="Uber / Delivery">Uber / Delivery</option>
+                  <option value="Seguridad preventiva">Seguridad preventiva</option>
+                  <option value="Aseo">Aseo</option>
+                  <option value="Inspección (Corredor)">Inspección (Corredor)</option>
+                  <option value="Personal autorizado">Personal autorizado</option>
+                  <option value="Personal del complejo">Personal del complejo</option>
+                  <option value="Familiar">Familiar</option>
                 </select>
               </div>
 
@@ -693,6 +692,11 @@
                 <input id="nombre" placeholder="Nombre completo" class="inp">
               </div>
 
+              <div id="grupoCompania" class="hidden">
+                <label class="lbl">Nombre de la compañía</label>
+                <input id="companiaVisita" placeholder="Ej: Uber Eats, Yummy, Taxi Local..." class="inp">
+              </div>
+
               <div id="grupoCasa">
                 <label class="lbl" id="lbl_casa">Lagos / Casa</label>
                 <select id="casa" class="inp"></select>
@@ -714,7 +718,7 @@
                   </select>
                 </div>
                 <div>
-                  <label class="lbl">Status</label>
+                  <label class="lbl" id="lbl_status">Aprobación / Status</label>
                   <select id="status" class="inp">
                     <option>Aprobado por llamada</option>
                     <option>En lista autorizada</option>
@@ -952,7 +956,12 @@
                 <label class="lbl !mt-0">Status</label>
                 <select id="filtroStatus" onchange="filtrarVisitas()" class="inp">
                   <option value="">Todos los estados</option>
+                  <option>Residente</option>
                   <option>Aprobado por llamada</option>
+                  <option>No aprobado (llamada)</option>
+                  <option>Aprobado por residente</option>
+                  <option>No aprobado por residente</option>
+                  <option>Preaprobado</option>
                   <option>En lista autorizada</option>
                   <option>Pendiente</option>
                   <option>Denegado</option>
@@ -2379,23 +2388,34 @@
       const casaLibre = document.getElementById('casaLibre');
       const lblCasa = document.getElementById('lbl_casa');
       const lblNombre = document.getElementById('lbl_nombre');
+      const statusSel = document.getElementById('status');
+      const lblStatus = document.getElementById('lbl_status');
 
       const esAutorizado = tipo === 'Personal autorizado' || tipo === 'Familiar';
       const esComplejo = tipo === 'Personal del complejo';
+      const esResidente = tipo === 'Residente';
+      const esUberDelivery = tipo === 'Uber / Delivery';
+      const esPreaprobadoSimple = tipo === 'Seguridad preventiva' || tipo === 'Aseo';
+      const esInspeccion = tipo === 'Inspección (Corredor)';
 
       document.getElementById('secAutorizado').classList.toggle('hidden', !esAutorizado);
       document.getElementById('secPersonalComplejo').classList.toggle('hidden', !esComplejo);
-      document.getElementById('grupoNombre').classList.toggle('hidden', esAutorizado || esComplejo);
-      document.getElementById('grupoCasa').classList.toggle('hidden', esAutorizado || esComplejo);
-      document.getElementById('grupoVehiculoStatus').classList.toggle('hidden', esAutorizado || esComplejo);
+      document.getElementById('grupoNombre').classList.toggle('hidden', esAutorizado || esComplejo || esPreaprobadoSimple);
+      document.getElementById('grupoCompania').classList.toggle('hidden', !esUberDelivery);
+      document.getElementById('grupoCasa').classList.toggle('hidden', esAutorizado || esComplejo || esPreaprobadoSimple);
+      document.getElementById('grupoVehiculoStatus').classList.toggle('hidden', esAutorizado || esComplejo || esResidente || esPreaprobadoSimple);
+      document.getElementById('grupoMotivo').classList.toggle('hidden', esAutorizado || esComplejo || esResidente || esPreaprobadoSimple || esUberDelivery);
 
       lista.innerHTML = '';
       lista.classList.add('hidden');
       nomInput.classList.remove('hidden');
       nomInput.value = '';
+      nomInput.placeholder = 'Nombre completo';
       casaSel.classList.remove('hidden');
       casaLibre.classList.add('hidden');
       casaLibre.value = '';
+      document.getElementById('companiaVisita').value = '';
+      document.getElementById('motivo').value = '';
       _mapaPersonaCasa = {};
       _personaAutorizadaSel = null;
       _personalComplejoSel = null;
@@ -2404,6 +2424,14 @@
       if (infoAuto) { infoAuto.classList.add('hidden'); infoAuto.innerHTML = ''; }
       const infoComplejo = document.getElementById('infoPersonalComplejo');
       if (infoComplejo) { infoComplejo.classList.add('hidden'); infoComplejo.innerHTML = ''; }
+
+      // Status por defecto
+      lblStatus.textContent = 'Aprobación / Status';
+      statusSel.innerHTML = `
+        <option value="Aprobado por llamada">Aprobado por llamada</option>
+        <option value="No aprobado (llamada)">No aprobado (llamada)</option>
+        <option value="Pendiente">Pendiente</option>
+      `;
 
       if (esAutorizado) {
         lblCasa.textContent = tipo === 'Familiar' ? 'Lagos / Casa del familiar' : 'Lagos / Casa';
@@ -2419,7 +2447,7 @@
         return;
       }
 
-      if (tipo === 'Residente') {
+      if (esResidente) {
         lblCasa.textContent = 'Lagos / Casa';
         lblNombre.textContent = 'Residente';
         residentes.forEach(r => {
@@ -2443,20 +2471,53 @@
           casaLibre.classList.remove('hidden');
           lblCasa.textContent = 'Lagos (registra residentes primero)';
         }
-      } else {
-        // Visitante, Delivery, Taxi, etc: input libre de nombre
-        lblNombre.textContent = tipo === 'Delivery' ? 'Empresa / Repartidor'
-          : tipo === 'Taxi / Uber' ? 'Conductor / Empresa'
-            : tipo === 'Seguridad preventiva' ? 'Nombre del oficial'
-              : tipo === 'Aseo' ? 'Nombre del personal de aseo'
-                : tipo === 'Inspección (Corredor)' ? 'Inspector'
-                  : 'Nombre completo del visitante';
-        nomInput.placeholder = lblNombre.textContent;
-        lblCasa.textContent = tipo === 'Inspección (Corredor)' ? 'Corredor / Area'
-          : tipo === 'Seguridad preventiva' || tipo === 'Aseo' ? 'Area asignada'
-            : 'Lagos / Casa a visitar';
-        _rellenarCasasRegistradas(casaSel);
+        return;
       }
+
+      if (esPreaprobadoSimple) {
+        // Sin preguntas extra
+        return;
+      }
+
+      if (esUberDelivery) {
+        lblNombre.textContent = 'Nombre de la persona';
+        nomInput.placeholder = 'Nombre del conductor / repartidor';
+        lblCasa.textContent = 'Lagos / Casa destino';
+        lblStatus.textContent = '¿Aprobado por el residente?';
+        statusSel.innerHTML = `
+          <option value="Aprobado por residente">Aprobado por residente</option>
+          <option value="No aprobado por residente">No aprobado por residente</option>
+          <option value="Pendiente">Pendiente</option>
+        `;
+        _rellenarCasasRegistradas(casaSel);
+        return;
+      }
+
+      if (esInspeccion) {
+        lblNombre.textContent = 'Inspector';
+        nomInput.placeholder = 'Nombre del inspector';
+        lblCasa.textContent = 'Corredor / Área';
+        lblStatus.textContent = 'Aprobación / Status';
+        statusSel.innerHTML = `
+          <option value="En lista autorizada">En lista autorizada</option>
+          <option value="Aprobado por llamada">Aprobado por llamada</option>
+          <option value="Pendiente">Pendiente</option>
+        `;
+        _rellenarCasasRegistradas(casaSel);
+        return;
+      }
+
+      // Visitante (default)
+      lblNombre.textContent = 'Nombre completo del visitante';
+      nomInput.placeholder = 'Nombre completo del visitante';
+      lblCasa.textContent = 'Lagos / Casa a visitar';
+      lblStatus.textContent = 'Aprobación por llamada';
+      statusSel.innerHTML = `
+        <option value="Aprobado por llamada">Aprobado por llamada</option>
+        <option value="No aprobado (llamada)">No aprobado (llamada)</option>
+        <option value="Pendiente">Pendiente</option>
+      `;
+      _rellenarCasasRegistradas(casaSel);
     }
 
     function _rellenarCasasRegistradas(sel) {
@@ -2486,7 +2547,10 @@
       const tipo = document.getElementById('tipo').value;
       const esAutorizado = tipo === 'Personal autorizado' || tipo === 'Familiar';
       const esComplejo = tipo === 'Personal del complejo';
-      const esPreAprobado = esAutorizado || esComplejo;
+      const esResidente = tipo === 'Residente';
+      const esUberDelivery = tipo === 'Uber / Delivery';
+      const esPreaprobadoSimple = tipo === 'Seguridad preventiva' || tipo === 'Aseo';
+      const esInspeccion = tipo === 'Inspección (Corredor)';
 
       let nombreVal = '';
       let casaVal = '';
@@ -2496,12 +2560,12 @@
       let vigenciaFin = '';
       let cargo = '';
       let compania = '';
+      let vehiculoVal = 'A pie';
+      let statusVal = 'Aprobado por llamada';
+      let motivoVal = document.getElementById('motivo').value.trim() || '-';
 
       if (esAutorizado) {
-        if (!_personaAutorizadaSel) {
-          toast('⚠️ Selecciona la casa y la persona autorizada');
-          return;
-        }
+        if (!_personaAutorizadaSel) { toast('⚠️ Selecciona la casa y la persona autorizada'); return; }
         const p = _personaAutorizadaSel;
         nombreVal = p.nombre;
         casaVal = formatearLago(p.casa);
@@ -2510,11 +2574,10 @@
         vigenciaInicio = p.vigenciaInicio || '';
         vigenciaFin = p.vigenciaFin || '';
         cargo = p.cargo || '';
+        statusVal = 'En lista autorizada';
+        vehiculoVal = 'A pie';
       } else if (esComplejo) {
-        if (!_personalComplejoSel) {
-          toast('⚠️ Selecciona la persona del complejo');
-          return;
-        }
+        if (!_personalComplejoSel) { toast('⚠️ Selecciona la persona del complejo'); return; }
         const p = _personalComplejoSel;
         nombreVal = p.nombre;
         casaVal = 'Área común';
@@ -2522,6 +2585,31 @@
         vigencia = 'Permanente';
         cargo = p.cargo || '';
         compania = p.compania || '';
+        statusVal = 'En lista autorizada';
+        vehiculoVal = 'A pie';
+      } else if (esPreaprobadoSimple) {
+        nombreVal = tipo; // Seguridad preventiva / Aseo
+        casaVal = 'Área común';
+        statusVal = 'Preaprobado';
+        vehiculoVal = 'A pie';
+        motivoVal = tipo === 'Aseo' ? 'Aseo' : 'Seguridad preventiva';
+      } else if (esResidente) {
+        const usaLista = !document.getElementById('listaPersonas').classList.contains('hidden');
+        nombreVal = usaLista
+          ? document.getElementById('listaPersonas').value
+          : document.getElementById('nombre').value.trim();
+        casaVal = formatearLago(document.getElementById('casaLibre').value.trim());
+        statusVal = 'Residente';
+        vehiculoVal = 'A pie';
+        motivoVal = 'Entrada de residente';
+      } else if (esUberDelivery) {
+        nombreVal = document.getElementById('nombre').value.trim();
+        casaVal = formatearLago(document.getElementById('casa').value);
+        compania = document.getElementById('companiaVisita').value.trim();
+        vehiculoVal = document.getElementById('vehiculo').value;
+        statusVal = document.getElementById('status').value;
+        motivoVal = 'Uber / Delivery';
+        if (!compania) { toast('⚠️ Indica el nombre de la compañía'); return; }
       } else {
         const usaLista = !document.getElementById('listaPersonas').classList.contains('hidden');
         const usaLibre = !document.getElementById('casaLibre').classList.contains('hidden');
@@ -2532,6 +2620,8 @@
           ? document.getElementById('casaLibre').value.trim()
           : document.getElementById('casa').value;
         casaVal = formatearLago(casaValRaw);
+        vehiculoVal = document.getElementById('vehiculo').value;
+        statusVal = document.getElementById('status').value;
       }
 
       if (!nombreVal) { toast('⚠️ Ingresa el nombre'); return; }
@@ -2544,23 +2634,25 @@
         nombre: nombreVal,
         tipo: tipo,
         casa: casaVal,
-        vehiculo: esPreAprobado ? 'A pie' : document.getElementById('vehiculo').value,
-        motivo: document.getElementById('motivo').value || '-',
-        status: esPreAprobado ? 'En lista autorizada' : document.getElementById('status').value,
+        vehiculo: vehiculoVal,
+        motivo: motivoVal || '-',
+        status: statusVal,
         registradoPor: guardia,
         turno: turno,
         horaNum: fecha.getHours()
       };
 
-      if (esPreAprobado) {
+      if (esAutorizado || esComplejo) {
         data.preAprobado = true;
         data.categoria = categoria;
         data.vigencia = vigencia;
         data.cargo = cargo;
         if (vigenciaInicio) data.vigenciaInicio = vigenciaInicio;
         if (vigenciaFin) data.vigenciaFin = vigenciaFin;
-        if (compania) data.compania = compania;
       }
+      if (compania) data.compania = compania;
+      if (esPreaprobadoSimple) data.preAprobado = true;
+      if (esResidente) data.preAprobado = true;
 
       const btn = document.getElementById('btnRegistrar');
       const origHtml = btn.innerHTML;
@@ -2570,17 +2662,34 @@
       database.ref('visitas').push(data)
         .then(() => {
           toast('✅ Entrada registrada exitosamente');
-          document.getElementById('nombre').value = '';
-          document.getElementById('motivo').value = '';
-          _personaAutorizadaSel = null;
-          _personalComplejoSel = null;
           btn.innerHTML = origHtml;
           btn.disabled = false;
+
+          const esCandidatoPersonal = (tipo === 'Visitante' || tipo === 'Uber / Delivery' || tipo === 'Inspección (Corredor)');
+          if (esCandidatoPersonal) {
+            const guardarPA = confirm('¿Deseas guardar esta persona como Personal autorizado permanente?\n\nAceptar = Sí (ir a Personal autorizado)\nCancelar = No (solo queda en visitas)');
+            if (guardarPA) {
+              abrirRegistroPersonalAutorizadoDesdeVisita({
+                nombre: nombreVal,
+                casa: casaVal,
+                cargo: esUberDelivery ? (compania ? `Uber/Delivery - ${compania}` : 'Uber/Delivery') : (esInspeccion ? 'Inspector' : ''),
+                compania: compania || '',
+                tipoOrigen: tipo
+              });
+            }
+          }
+
+          // Reset suave
+          document.getElementById('nombre').value = '';
+          document.getElementById('motivo').value = '';
+          document.getElementById('companiaVisita').value = '';
+          _personaAutorizadaSel = null;
+          _personalComplejoSel = null;
           mostrar('visitas');
         })
         .catch(err => {
           const msg = err.message || 'Error desconocido';
-          console.error("Error al registrar:", err);
+          console.error('Error al registrar:', err);
           toastError('Firebase no guardó: ' + msg);
           btn.innerHTML = origHtml;
           btn.disabled = false;
@@ -2692,6 +2801,11 @@
 
       const colores = {
         'Aprobado por llamada': { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', dot: 'bg-emerald-500' },
+        'No aprobado (llamada)': { bg: 'bg-rose-50 text-rose-700 border-rose-100', dot: 'bg-rose-500' },
+        'Aprobado por residente': { bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', dot: 'bg-emerald-500' },
+        'No aprobado por residente': { bg: 'bg-rose-50 text-rose-700 border-rose-100', dot: 'bg-rose-500' },
+        'Preaprobado': { bg: 'bg-sky-50 text-sky-700 border-sky-100', dot: 'bg-sky-500' },
+        'Residente': { bg: 'bg-teal-50 text-teal-700 border-teal-100', dot: 'bg-teal-500' },
         'En lista autorizada': { bg: 'bg-sky-50 text-sky-700 border-sky-100', dot: 'bg-sky-500' },
         'Pendiente': { bg: 'bg-amber-50 text-amber-700 border-amber-100', dot: 'bg-amber-500' },
         'Denegado': { bg: 'bg-rose-50 text-rose-700 border-rose-100', dot: 'bg-rose-500' }
@@ -2860,11 +2974,11 @@
       visitas.forEach(v => {
         if (v.fecha === hoyStr && v.turno === turno) {
           totalTurnoActual++;
-          if (v.tipo === 'Residente') {
+          if (v.tipo === 'Residente' || v.status === 'Residente') {
             countRes++;
           } else if (v.tipo === 'Familiar' || v.categoria === 'Familiar') {
             countFam++;
-          } else if (v.categoria === 'Empleado' || v.categoria === 'Visita continua' || ['Personal autorizado', 'Personal del complejo', 'Aseo', 'Inspección (Corredor)'].includes(v.tipo)) {
+          } else if (v.categoria === 'Empleado' || v.categoria === 'Visita continua' || ['Personal autorizado', 'Personal del complejo', 'Aseo', 'Inspección (Corredor)', 'Seguridad preventiva', 'Uber / Delivery'].includes(v.tipo)) {
             countTrab++;
           } else {
             countVis++;
@@ -3715,6 +3829,44 @@
 
     function cerrarModal(nombre) {
       document.getElementById(nombre).classList.add('hidden');
+    }
+
+    function abrirRegistroPersonalAutorizadoDesdeVisita(info) {
+      // Lleva al flujo de Personal autorizado con datos precargados
+      mostrar('personal');
+      selPersonalTipo('casa');
+      actualizarCasasPersonal();
+
+      const nombre = (info && info.nombre) || '';
+      const casa = (info && info.casa) || '';
+      const cargo = (info && info.cargo) || '';
+      const compania = (info && info.compania) || '';
+
+      document.getElementById('p_nombre_casa').value = nombre;
+      document.getElementById('p_cargo_casa').value = cargo;
+      document.getElementById('p_categoria_casa').value = 'Empleado';
+      document.getElementById('p_vigencia_casa').value = 'Permanente';
+      actualizarCategoriaPersonalCasa();
+      actualizarVigenciaPersonalCasa();
+
+      const selCasa = document.getElementById('p_casa');
+      if (selCasa && casa) {
+        const existe = Array.from(selCasa.options).some(o => o.value === casa || o.textContent === casa);
+        if (!existe) {
+          const opt = document.createElement('option');
+          opt.value = casa; opt.textContent = casa;
+          selCasa.appendChild(opt);
+        }
+        selCasa.value = casa;
+      }
+
+      // Si viene de Uber/Delivery con compañía, guardamos referencia en cargo sugerido si está vacío
+      if (!document.getElementById('p_cargo_casa').value && compania) {
+        document.getElementById('p_cargo_casa').value = compania;
+      }
+
+      abrirModal('modalAgregarPersonal');
+      toast('Completa el tipo de personal autorizado y guarda');
     }
 
     function guardarPersonalModal() {
