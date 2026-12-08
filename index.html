@@ -619,23 +619,13 @@
             </svg>
             <span>Lagos / Casas</span>
           </button>
-          <button onclick="mostrar('familiares')" id="btn_familiares" class="nav-tab">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-            <span>Familiares</span>
-          </button>
           <button onclick="mostrar('personal')" id="btn_personal" class="nav-tab">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
               stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
             </svg>
-            <span>Personal</span>
+            <span>Personal autorizado</span>
           </button>
         </div>
       </div>
@@ -677,19 +667,39 @@
                 </select>
               </div>
 
-              <div>
+              <div id="secAutorizado" class="hidden space-y-3 bg-emerald-50/60 border border-emerald-100 p-4 rounded-xl">
+                <div>
+                  <label class="lbl !mt-0" id="lbl_casa_auth">Lagos / Casa</label>
+                  <select id="casaAutorizado" onchange="cargarPersonasAutorizadas()" class="inp"></select>
+                </div>
+                <div>
+                  <label class="lbl" id="lbl_persona_auth">Personal autorizado de esta casa</label>
+                  <select id="listaPersonasAutorizadas" onchange="seleccionarPersonaAutorizada()" class="inp"></select>
+                  <div id="infoPersonaAutorizada" class="mt-2 hidden"></div>
+                </div>
+              </div>
+
+              <div id="secPersonalComplejo" class="hidden space-y-3 bg-sky-50/60 border border-sky-100 p-4 rounded-xl">
+                <div>
+                  <label class="lbl !mt-0">Personal del complejo</label>
+                  <select id="listaPersonalComplejo" onchange="seleccionarPersonalComplejo()" class="inp"></select>
+                  <div id="infoPersonalComplejo" class="mt-2 hidden"></div>
+                </div>
+              </div>
+
+              <div id="grupoNombre">
                 <label class="lbl" id="lbl_nombre">Nombre</label>
                 <select id="listaPersonas" class="inp hidden" onchange="autoCompletarCasa()"></select>
                 <input id="nombre" placeholder="Nombre completo" class="inp">
               </div>
 
-              <div>
+              <div id="grupoCasa">
                 <label class="lbl" id="lbl_casa">Lagos / Casa</label>
                 <select id="casa" class="inp"></select>
                 <input id="casaLibre" placeholder="Lagos / Casa" class="inp hidden">
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div id="grupoVehiculoStatus" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label class="lbl">Vehículo</label>
                   <select id="vehiculo" class="inp">
@@ -714,7 +724,7 @@
                 </div>
               </div>
 
-              <div>
+              <div id="grupoMotivo">
                 <label class="lbl">Motivo</label>
                 <input id="motivo" placeholder="Motivo de la visita o registro" class="inp">
               </div>
@@ -778,58 +788,86 @@
 
         <!-- ===== PESTAÑA: VISITAS (HISTORIAL Y FILTRADO OPTIMIZADO) ===== -->
         <div id="visitas" class="hidden tab-content">
-          <!-- Filtros de control -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6">
-            <div
-              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-800 tracking-wide uppercase flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    class="text-brand-emerald">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="9" y1="9" x2="15" y2="9"></line>
-                    <line x1="9" y1="13" x2="15" y2="13"></line>
-                    <line x1="9" y1="17" x2="15" y2="17"></line>
-                  </svg>
-                  Historial de Accesos
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Busca por filtros combinados y descarga los reportes dinámicos.
-                </p>
-              </div>
+          <!-- Barra de acciones -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800 tracking-wide uppercase flex items-center gap-1.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  class="text-brand-emerald">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="9" y1="9" x2="15" y2="9"></line>
+                  <line x1="9" y1="13" x2="15" y2="13"></line>
+                  <line x1="9" y1="17" x2="15" y2="17"></line>
+                </svg>
+                Historial de Accesos
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Último ingreso destacado. Los filtros se abren con la lupa.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="abrirFiltrosVisitas()"
+                class="bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition duration-150 shadow-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Buscar / Filtros</span>
+              </button>
+              <button onclick="exportarPDF()"
+                class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition duration-150 shadow-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>PDF Filtrado</span>
+              </button>
+              <button onclick="limpiarRegistrosAntiguos()"
+                class="bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition duration-150 shadow-sm"
+                title="Descarga y elimina registros con más de 1 mes de antigüedad">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span>Archivar</span>
+              </button>
+            </div>
+          </div>
 
-              <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="limpiarFiltros()"
-                  class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition duration-150">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M23 4v6h-6M1 20v-6h6M21.94 8.58A10 10 0 1 0 22 12"></path>
-                  </svg>
-                  <span>Limpiar Filtros</span>
-                </button>
-                <button onclick="exportarPDF()"
-                  class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition duration-150 shadow-sm">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                  </svg>
-                  <span>Descargar PDF Filtrado</span>
-                </button>
-                <button onclick="limpiarRegistrosAntiguos()"
-                  class="bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition duration-150 shadow-sm"
-                  title="Descarga y elimina registros con más de 1 mes de antigüedad">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                  <span>Archivar Mes Anterior</span>
-                </button>
+          <!-- Último ingreso registrado -->
+          <div id="ultimoIngreso" class="mb-4"></div>
+
+          <!-- Listado -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Registros Encontrados (<span
+                  id="count_visitas">0</span>) - Mostrando últimos ingresos primero</span>
+            </div>
+            <div id="lista" class="space-y-3">
+              <!-- Render en tiempo real -->
+            </div>
+          </div>
+
+          <!-- Filtros flotantes -->
+          <div id="filtrosBackdrop" onclick="cerrarFiltrosVisitas()"
+            class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40"></div>
+          <div id="filtrosVisitas"
+            class="hidden fixed inset-x-3 bottom-24 z-50 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xl max-h-[72vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  class="text-brand-emerald">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Buscar en el historial</span>
               </div>
+              <button onclick="cerrarFiltrosVisitas()"
+                class="text-slate-400 hover:text-slate-700 font-bold text-base transition">✕</button>
             </div>
 
-            <!-- Buscador y selectores combinados -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
                 <label class="lbl !mt-0">Buscar visitante o motivo</label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -921,18 +959,30 @@
                 </select>
               </div>
             </div>
+
+            <div class="flex gap-2 mt-4">
+              <button onclick="limpiarFiltros()"
+                class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition duration-150">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M23 4v6h-6M1 20v-6h6M21.94 8.58A10 10 0 1 0 22 12"></path>
+                </svg>
+                <span>Limpiar</span>
+              </button>
+              <button onclick="cerrarFiltrosVisitas()"
+                class="flex-1 bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs px-4 py-2.5 rounded-xl transition duration-150">
+                Aplicar filtros
+              </button>
+            </div>
           </div>
 
-          <!-- Listado -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
-              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Registros Encontrados (<span
-                  id="count_visitas">0</span>) - Mostrando últimos ingresos primero</span>
-            </div>
-            <div id="lista" class="space-y-3">
-              <!-- Render en tiempo real -->
-            </div>
-          </div>
+          <button onclick="abrirFiltrosVisitas()"
+            class="fixed bottom-24 left-4 z-30 w-14 h-14 bg-brand-emerald hover:bg-brand-emeraldHover text-white rounded-full shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
+            title="Buscar y filtrar historial">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
         </div>
 
         <!-- ===== PESTAÑA: ESTADÍSTICAS ===== -->
@@ -1235,7 +1285,7 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
               <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Personal Registrado
+                Personal Autorizado Registrado
               </div>
               <button onclick="exportarPersonalPDF()"
                 class="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-[11px] px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 transition duration-150 shadow-sm">
@@ -1248,7 +1298,7 @@
             </div>
 
             <!-- FILTROS DE BUSQUEDA EN PERSONAL (CASAS Y COMPLEJO) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
               <div>
                 <label class="lbl !mt-0">Buscar por nombre / cargo</label>
                 <input id="p_filtro_texto" oninput="filtrarPersonal()" placeholder="Ej: Candy..." class="inp !py-2">
@@ -1265,6 +1315,16 @@
                   <option value="">Todos los tipos</option>
                   <option value="casa">🏠 De la Casa</option>
                   <option value="complejo">🏢 Del Complejo</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl !mt-0">Categoría</label>
+                <select id="p_filtro_categoria" onchange="filtrarPersonal()" class="inp !py-2">
+                  <option value="">Todas las categorías</option>
+                  <option value="Empleado">Empleado</option>
+                  <option value="Familiar">Familiar</option>
+                  <option value="Visita continua">Visita continua</option>
+                  <option value="Proveedor">Proveedor del complejo</option>
                 </select>
               </div>
             </div>
@@ -1414,8 +1474,50 @@
             <input id="p_nombre_casa" placeholder="Nombre completo" class="inp">
           </div>
           <div>
+            <label class="lbl">Categoría / Etiqueta</label>
+            <select id="p_categoria_casa" onchange="actualizarCategoriaPersonalCasa()" class="inp">
+              <option>Empleado</option>
+              <option>Familiar</option>
+              <option>Visita continua</option>
+            </select>
+          </div>
+          <div id="p_parentesco_wrap" class="hidden">
+            <label class="lbl">Parentesco / Relación</label>
+            <select id="p_parentesco_casa" class="inp">
+              <option>Esposo/a</option>
+              <option>Hijo/a</option>
+              <option>Padre / Madre</option>
+              <option>Hermano/a</option>
+              <option>Abuelo/a</option>
+              <option>Nieto/a</option>
+              <option>Tío/a</option>
+              <option>Primo/a</option>
+              <option>Cuñado/a</option>
+              <option>Suegro/a</option>
+              <option>Otro familiar</option>
+            </select>
+          </div>
+          <div>
             <label class="lbl">Cargo / Función</label>
             <input id="p_cargo_casa" placeholder="Ej: Doméstica, Jardinero, Plomero..." class="inp">
+          </div>
+          <div>
+            <label class="lbl">Autorización de ingreso</label>
+            <select id="p_vigencia_casa" onchange="actualizarVigenciaPersonalCasa()" class="inp">
+              <option>Permanente</option>
+              <option>Indefinido</option>
+              <option>Por tiempo definido</option>
+            </select>
+          </div>
+          <div id="p_vigencia_fechas" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl">Desde</label>
+              <input id="p_vigencia_inicio" type="date" class="inp">
+            </div>
+            <div>
+              <label class="lbl">Hasta</label>
+              <input id="p_vigencia_fin" type="date" class="inp">
+            </div>
           </div>
         </div>
         <div id="p_secComplejo" class="hidden space-y-3">
@@ -1425,11 +1527,20 @@
           </div>
           <div>
             <label class="lbl">Cargo / Función</label>
-            <input id="p_cargo_complejo" placeholder="Ej: Electricista, Vigilante, Supervisor..." class="inp">
+            <input id="p_cargo_complejo" placeholder="Ej: Jardinero, Electricista, Vigilante..." class="inp">
           </div>
           <div>
             <label class="lbl">Compañía / Empresa contratista</label>
-            <input id="p_compania" placeholder="Ej: Servicios ABC, C.A." class="inp">
+            <input id="p_compania" list="companiasSugeridas" oninput="sugerirCargoCompania()" placeholder="Ej: New Gardens" class="inp">
+            <datalist id="companiasSugeridas">
+              <option value="New Gardens">Jardinería</option>
+              <option value="Servicios ABC, C.A.">Mantenimiento general</option>
+              <option value="Electricidad del Centro">Electricidad</option>
+              <option value="Seguridad Integral">Seguridad</option>
+              <option value="Aseo Total">Limpieza</option>
+              <option value="Fontanería Express">Plomería</option>
+            </datalist>
+            <p class="text-[10px] text-slate-400 mt-1">Sugerencia: New Gardens se registra como Jardinería.</p>
           </div>
         </div>
       </div>
@@ -1642,9 +1753,54 @@
           <input id="edit_p_cargo" class="inp">
         </div>
 
-        <div id="edit_p_casa_fields" class="hidden">
-          <label class="lbl">Lagos / Casa</label>
-          <select id="edit_p_casa" class="inp"></select>
+        <div id="edit_p_casa_fields" class="hidden space-y-3">
+          <div>
+            <label class="lbl">Lagos / Casa</label>
+            <select id="edit_p_casa" class="inp"></select>
+          </div>
+          <div>
+            <label class="lbl">Categoría / Etiqueta</label>
+            <select id="edit_p_categoria" class="inp">
+              <option>Empleado</option>
+              <option>Familiar</option>
+              <option>Visita continua</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Parentesco / Relación</label>
+            <select id="edit_p_parentesco" class="inp">
+              <option value="">No aplica</option>
+              <option>Esposo/a</option>
+              <option>Hijo/a</option>
+              <option>Padre / Madre</option>
+              <option>Hermano/a</option>
+              <option>Abuelo/a</option>
+              <option>Nieto/a</option>
+              <option>Tío/a</option>
+              <option>Primo/a</option>
+              <option>Cuñado/a</option>
+              <option>Suegro/a</option>
+              <option>Otro familiar</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Autorización de ingreso</label>
+            <select id="edit_p_vigencia" class="inp">
+              <option>Permanente</option>
+              <option>Indefinido</option>
+              <option>Por tiempo definido</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="lbl">Desde</label>
+              <input id="edit_p_vigencia_inicio" type="date" class="inp">
+            </div>
+            <div>
+              <label class="lbl">Hasta</label>
+              <input id="edit_p_vigencia_fin" type="date" class="inp">
+            </div>
+          </div>
         </div>
 
         <div id="edit_p_complejo_fields" class="hidden">
@@ -1741,7 +1897,53 @@
     let personalTipo = "";
     let radios = { cam: 'ok', esec: 'ok', llam: 'ok', com: 'ok', cmd9: 'ok' };
     let _mapaPersonaCasa = {};
+    let _personaAutorizadaSel = null;
+    let _personalComplejoSel = null;
+    let _editandoFamiliarLegacyId = null;
     let presenceRef = null;
+
+    function escaparHtml(valor) {
+      return String(valor == null ? '' : valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function obtenerPersonalCombinado() {
+      const base = personal.map(p => ({ ...p }));
+      const claves = new Set(base.map(p => `${(p.nombre || '').trim().toLowerCase()}|${(p.casa || '').trim().toLowerCase()}`));
+      const legado = familiares
+        .filter(f => !claves.has(`${(f.nombre || '').trim().toLowerCase()}|${(f.casa || '').trim().toLowerCase()}`))
+        .map(f => ({
+          id: 'fam_' + f.id,
+          legacyFamiliar: true,
+          tipo: 'casa',
+          casa: f.casa,
+          nombre: f.nombre,
+          cargo: f.parentesco || 'Familiar',
+          categoria: 'Familiar',
+          parentesco: f.parentesco || '',
+          vigencia: 'Permanente'
+        }));
+      return [...base, ...legado];
+    }
+
+    function etiquetaCategoria(p) {
+      return p.categoria || (p.tipo === 'complejo' ? 'Proveedor' : 'Empleado');
+    }
+
+    function vigenciaTexto(p) {
+      if (p.tipo === 'complejo') return 'Ingreso pre-aprobado';
+      const v = p.vigencia || 'Permanente';
+      if (v === 'Por tiempo definido') {
+        const desde = p.vigenciaInicio || 'sin inicio';
+        const hasta = p.vigenciaFin || 'sin fin';
+        return `${v}: ${desde} a ${hasta}`;
+      }
+      return v;
+    }
 
     // Instancias de Chart.js
     let chartTipo = null;
@@ -2049,8 +2251,108 @@
       }
       actualizarCasasFamiliares();
       actualizarCasasPersonal();
+      actualizarCasasAutorizado();
       actualizarFiltrosPersonal();
       actualizarFiltrosFamiliares();
+    }
+
+    function actualizarCasasAutorizado() {
+      const sel = document.getElementById('casaAutorizado');
+      if (!sel) return;
+      const opciones = residentes.length
+        ? [...new Set(residentes.map(r => r.lago))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        : [...Array(30)].map((_, i) => `Lagos ${String(i + 1).padStart(2, '0')}`);
+      const previo = sel.value;
+      sel.innerHTML = '<option value="">— Selecciona Lagos / Casa —</option>' +
+        opciones.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (previo && opciones.includes(previo)) sel.value = previo;
+      cargarPersonasAutorizadas();
+    }
+
+    function cargarPersonasAutorizadas() {
+      const sel = document.getElementById('listaPersonasAutorizadas');
+      const tipo = document.getElementById('tipo').value;
+      const casa = document.getElementById('casaAutorizado').value;
+      const info = document.getElementById('infoPersonaAutorizada');
+      if (!sel) return;
+
+      _personaAutorizadaSel = null;
+      if (info) { info.classList.add('hidden'); info.innerHTML = ''; }
+      if (!casa) {
+        sel.innerHTML = '<option value="">— Primero selecciona la casa —</option>';
+        sel.disabled = true;
+        return;
+      }
+
+      sel.disabled = false;
+      const pool = obtenerPersonalCombinado()
+        .filter(p => p.tipo === 'casa' && p.casa === casa)
+        .filter(p => tipo !== 'Familiar' || etiquetaCategoria(p) === 'Familiar');
+
+      if (!pool.length) {
+        sel.innerHTML = '<option value="">Sin personal autorizado en esta casa. Regístralo en Personal autorizado.</option>';
+        return;
+      }
+
+      sel.innerHTML = '<option value="">— Selecciona la persona —</option>' +
+        pool.map(p => `<option value="${escaparHtml(p.id)}">${escaparHtml(p.nombre)} — ${escaparHtml(etiquetaCategoria(p))} — ${escaparHtml(p.cargo || '')}</option>`).join('');
+    }
+
+    function seleccionarPersonaAutorizada() {
+      const id = document.getElementById('listaPersonasAutorizadas').value;
+      _personaAutorizadaSel = obtenerPersonalCombinado().find(p => String(p.id) === String(id)) || null;
+      const info = document.getElementById('infoPersonaAutorizada');
+      if (!info) return;
+      if (!_personaAutorizadaSel) {
+        info.classList.add('hidden');
+        info.innerHTML = '';
+        return;
+      }
+      const p = _personaAutorizadaSel;
+      info.innerHTML = `
+        <div class="text-[11px] text-slate-600 bg-white border border-emerald-100 rounded-xl p-3">
+          <div class="font-bold text-slate-800">${escaparHtml(p.nombre)}</div>
+          <div class="mt-1">Categoría: <span class="font-semibold">${escaparHtml(etiquetaCategoria(p))}</span></div>
+          <div>Cargo: ${escaparHtml(p.cargo || '-')}</div>
+          <div>Ingreso: <span class="font-semibold text-emerald-700">${escaparHtml(vigenciaTexto(p))}</span></div>
+        </div>`;
+      info.classList.remove('hidden');
+    }
+
+    function cargarPersonalComplejo() {
+      const sel = document.getElementById('listaPersonalComplejo');
+      const info = document.getElementById('infoPersonalComplejo');
+      if (!sel) return;
+      _personalComplejoSel = null;
+      if (info) { info.classList.add('hidden'); info.innerHTML = ''; }
+      const pool = personal.filter(p => p.tipo === 'complejo');
+      if (!pool.length) {
+        sel.innerHTML = '<option value="">Sin personal del complejo registrado. Ve a Personal autorizado.</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">— Selecciona la persona —</option>' +
+        pool.map(p => `<option value="${escaparHtml(p.id)}">${escaparHtml(p.nombre)} — ${escaparHtml(p.cargo || '')} — ${escaparHtml(p.compania || 'Sin compañía')}</option>`).join('');
+    }
+
+    function seleccionarPersonalComplejo() {
+      const id = document.getElementById('listaPersonalComplejo').value;
+      _personalComplejoSel = personal.find(p => String(p.id) === String(id)) || null;
+      const info = document.getElementById('infoPersonalComplejo');
+      if (!info) return;
+      if (!_personalComplejoSel) {
+        info.classList.add('hidden');
+        info.innerHTML = '';
+        return;
+      }
+      const p = _personalComplejoSel;
+      info.innerHTML = `
+        <div class="text-[11px] text-slate-600 bg-white border border-sky-100 rounded-xl p-3">
+          <div class="font-bold text-slate-800">${escaparHtml(p.nombre)}</div>
+          <div class="mt-1">Cargo: <span class="font-semibold">${escaparHtml(p.cargo || '-')}</span></div>
+          <div>Compañía: ${escaparHtml(p.compania || 'Sin compañía')}</div>
+          <div>Ingreso: <span class="font-semibold text-emerald-700">Pre-aprobado</span></div>
+        </div>`;
+      info.classList.remove('hidden');
     }
 
     function actualizarCasasFamiliares() {
@@ -2078,6 +2380,15 @@
       const lblCasa = document.getElementById('lbl_casa');
       const lblNombre = document.getElementById('lbl_nombre');
 
+      const esAutorizado = tipo === 'Personal autorizado' || tipo === 'Familiar';
+      const esComplejo = tipo === 'Personal del complejo';
+
+      document.getElementById('secAutorizado').classList.toggle('hidden', !esAutorizado);
+      document.getElementById('secPersonalComplejo').classList.toggle('hidden', !esComplejo);
+      document.getElementById('grupoNombre').classList.toggle('hidden', esAutorizado || esComplejo);
+      document.getElementById('grupoCasa').classList.toggle('hidden', esAutorizado || esComplejo);
+      document.getElementById('grupoVehiculoStatus').classList.toggle('hidden', esAutorizado || esComplejo);
+
       lista.innerHTML = '';
       lista.classList.add('hidden');
       nomInput.classList.remove('hidden');
@@ -2086,12 +2397,34 @@
       casaLibre.classList.add('hidden');
       casaLibre.value = '';
       _mapaPersonaCasa = {};
+      _personaAutorizadaSel = null;
+      _personalComplejoSel = null;
+
+      const infoAuto = document.getElementById('infoPersonaAutorizada');
+      if (infoAuto) { infoAuto.classList.add('hidden'); infoAuto.innerHTML = ''; }
+      const infoComplejo = document.getElementById('infoPersonalComplejo');
+      if (infoComplejo) { infoComplejo.classList.add('hidden'); infoComplejo.innerHTML = ''; }
+
+      if (esAutorizado) {
+        lblCasa.textContent = tipo === 'Familiar' ? 'Lagos / Casa del familiar' : 'Lagos / Casa';
+        lblNombre.textContent = tipo === 'Familiar' ? 'Familiar autorizado de esta casa' : 'Personal autorizado de esta casa';
+        document.getElementById('lbl_casa_auth').textContent = tipo === 'Familiar' ? 'Lagos / Casa del familiar' : 'Lagos / Casa';
+        document.getElementById('lbl_persona_auth').textContent = tipo === 'Familiar' ? 'Familiar autorizado de esta casa' : 'Personal autorizado de esta casa';
+        actualizarCasasAutorizado();
+        return;
+      }
+
+      if (esComplejo) {
+        cargarPersonalComplejo();
+        return;
+      }
 
       if (tipo === 'Residente') {
+        lblCasa.textContent = 'Lagos / Casa';
         lblNombre.textContent = 'Residente';
         residentes.forEach(r => {
           [r.nombre1, r.nombre2].filter(Boolean).forEach(n => {
-            lista.innerHTML += `<option value="${n}">${n} — ${r.lago}</option>`;
+            lista.innerHTML += `<option value="${escaparHtml(n)}">${escaparHtml(n)} — ${escaparHtml(r.lago)}</option>`;
             _mapaPersonaCasa[n] = r.lago;
           });
         });
@@ -2109,71 +2442,6 @@
           casaSel.classList.add('hidden');
           casaLibre.classList.remove('hidden');
           lblCasa.textContent = 'Lagos (registra residentes primero)';
-        }
-      } else if (tipo === 'Familiar') {
-        lblNombre.textContent = 'Familiar';
-        familiares.forEach(f => {
-          lista.innerHTML += `<option value="${f.nombre}">${f.nombre} — ${f.parentesco} — ${f.casa}</option>`;
-          _mapaPersonaCasa[f.nombre] = f.casa;
-        });
-        if (lista.innerHTML) {
-          lista.classList.remove('hidden');
-          nomInput.classList.add('hidden');
-          casaSel.classList.add('hidden');
-          casaLibre.classList.remove('hidden');
-          lblCasa.textContent = 'Lagos (autocompletado)';
-          autoCompletarCasa();
-        } else {
-          lista.innerHTML = '<option value="">Sin familiares registrados. Ve a Familiares.</option>';
-          lista.classList.remove('hidden');
-          nomInput.classList.add('hidden');
-          casaSel.classList.add('hidden');
-          casaLibre.classList.remove('hidden');
-          lblCasa.textContent = 'Lagos (registra familiares primero)';
-        }
-      } else if (tipo === 'Personal authorized') {
-        lblNombre.textContent = 'Personal autorizado';
-        const pool = personal.filter(p => p.tipo === 'casa');
-        pool.forEach(p => {
-          lista.innerHTML += `<option value="${p.nombre}">${p.nombre} — ${p.cargo} — ${p.casa}</option>`;
-          _mapaPersonaCasa[p.nombre] = p.casa;
-        });
-        if (lista.innerHTML) {
-          lista.classList.remove('hidden');
-          nomInput.classList.add('hidden');
-          casaSel.classList.add('hidden');
-          casaLibre.classList.remove('hidden');
-          lblCasa.textContent = 'Lagos (autocompletado)';
-          autoCompletarCasa();
-        } else {
-          lista.innerHTML = '<option value="">Sin personal registrado. Ve a Personal.</option>';
-          lista.classList.remove('hidden');
-          nomInput.classList.add('hidden');
-          casaSel.classList.add('hidden');
-          casaLibre.classList.remove('hidden');
-          lblCasa.textContent = 'Lagos (registra personal primero)';
-        }
-      } else if (tipo === 'Personal del complejo') {
-        lblNombre.textContent = 'Personal del complejo';
-        const pool = personal.filter(p => p.tipo === 'complejo');
-        pool.forEach(p => {
-          lista.innerHTML += `<option value="${p.nombre}">${p.nombre} — ${p.cargo} — ${p.compania}</option>`;
-          _mapaPersonaCasa[p.nombre] = 'Area común';
-        });
-        casaSel.innerHTML = '<option>Area común</option><option>Corredor</option><option>Estacionamiento</option><option>Portería</option><option>Piscina</option><option>Salón</option>';
-        if (lista.innerHTML) {
-          lista.classList.remove('hidden');
-          nomInput.classList.add('hidden');
-          casaSel.classList.remove('hidden');
-          casaLibre.classList.add('hidden');
-          lblCasa.textContent = 'Area del complejo';
-        } else {
-          lista.innerHTML = '<option value="">Sin personal del complejo. Ve a Personal.</option>';
-          lista.classList.remove('hidden');
-          nomInput.classList.add('hidden');
-          casaSel.classList.remove('hidden');
-          casaLibre.classList.add('hidden');
-          lblCasa.textContent = 'Area del complejo (registra personal primero)';
         }
       } else {
         // Visitante, Delivery, Taxi, etc: input libre de nombre
@@ -2215,17 +2483,56 @@
 
     // ── GUARDAR VISITA (FIREBASE) ──
     function registrar() {
-      const usaLista = !document.getElementById('listaPersonas').classList.contains('hidden');
-      const usaLibre = !document.getElementById('casaLibre').classList.contains('hidden');
+      const tipo = document.getElementById('tipo').value;
+      const esAutorizado = tipo === 'Personal autorizado' || tipo === 'Familiar';
+      const esComplejo = tipo === 'Personal del complejo';
+      const esPreAprobado = esAutorizado || esComplejo;
 
-      const nombreVal = usaLista
-        ? document.getElementById('listaPersonas').value
-        : document.getElementById('nombre').value.trim();
+      let nombreVal = '';
+      let casaVal = '';
+      let categoria = '';
+      let vigencia = '';
+      let vigenciaInicio = '';
+      let vigenciaFin = '';
+      let cargo = '';
+      let compania = '';
 
-      const casaValRaw = usaLibre
-        ? document.getElementById('casaLibre').value.trim()
-        : document.getElementById('casa').value;
-      const casaVal = formatearLago(casaValRaw);
+      if (esAutorizado) {
+        if (!_personaAutorizadaSel) {
+          toast('⚠️ Selecciona la casa y la persona autorizada');
+          return;
+        }
+        const p = _personaAutorizadaSel;
+        nombreVal = p.nombre;
+        casaVal = formatearLago(p.casa);
+        categoria = etiquetaCategoria(p);
+        vigencia = p.vigencia || 'Permanente';
+        vigenciaInicio = p.vigenciaInicio || '';
+        vigenciaFin = p.vigenciaFin || '';
+        cargo = p.cargo || '';
+      } else if (esComplejo) {
+        if (!_personalComplejoSel) {
+          toast('⚠️ Selecciona la persona del complejo');
+          return;
+        }
+        const p = _personalComplejoSel;
+        nombreVal = p.nombre;
+        casaVal = 'Área común';
+        categoria = 'Proveedor';
+        vigencia = 'Permanente';
+        cargo = p.cargo || '';
+        compania = p.compania || '';
+      } else {
+        const usaLista = !document.getElementById('listaPersonas').classList.contains('hidden');
+        const usaLibre = !document.getElementById('casaLibre').classList.contains('hidden');
+        nombreVal = usaLista
+          ? document.getElementById('listaPersonas').value
+          : document.getElementById('nombre').value.trim();
+        const casaValRaw = usaLibre
+          ? document.getElementById('casaLibre').value.trim()
+          : document.getElementById('casa').value;
+        casaVal = formatearLago(casaValRaw);
+      }
 
       if (!nombreVal) { toast('⚠️ Ingresa el nombre'); return; }
       if (!casaVal) { toast('⚠️ Indica el Lagos o casa'); return; }
@@ -2235,15 +2542,25 @@
         fecha: fecha.toLocaleDateString('es-ES'),
         hora: fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
         nombre: nombreVal,
-        tipo: document.getElementById('tipo').value,
+        tipo: tipo,
         casa: casaVal,
-        vehiculo: document.getElementById('vehiculo').value,
+        vehiculo: esPreAprobado ? 'A pie' : document.getElementById('vehiculo').value,
         motivo: document.getElementById('motivo').value || '-',
-        status: document.getElementById('status').value,
+        status: esPreAprobado ? 'En lista autorizada' : document.getElementById('status').value,
         registradoPor: guardia,
         turno: turno,
         horaNum: fecha.getHours()
       };
+
+      if (esPreAprobado) {
+        data.preAprobado = true;
+        data.categoria = categoria;
+        data.vigencia = vigencia;
+        data.cargo = cargo;
+        if (vigenciaInicio) data.vigenciaInicio = vigenciaInicio;
+        if (vigenciaFin) data.vigenciaFin = vigenciaFin;
+        if (compania) data.compania = compania;
+      }
 
       const btn = document.getElementById('btnRegistrar');
       const origHtml = btn.innerHTML;
@@ -2255,6 +2572,8 @@
           toast('✅ Entrada registrada exitosamente');
           document.getElementById('nombre').value = '';
           document.getElementById('motivo').value = '';
+          _personaAutorizadaSel = null;
+          _personalComplejoSel = null;
           btn.innerHTML = origHtml;
           btn.disabled = false;
           mostrar('visitas');
@@ -2280,11 +2599,14 @@
       filteredVisitas = visitas.filter(v => {
         // 1. Filtro general de texto (Coincidencia en nombre o motivo)
         const matchesTexto = !query ||
-          v.nombre.toLowerCase().includes(query) ||
-          (v.motivo && v.motivo.toLowerCase().includes(query));
+          (v.nombre || '').toLowerCase().includes(query) ||
+          (v.motivo && v.motivo.toLowerCase().includes(query)) ||
+          (v.categoria && v.categoria.toLowerCase().includes(query)) ||
+          (v.cargo && v.cargo.toLowerCase().includes(query)) ||
+          (v.compania && v.compania.toLowerCase().includes(query));
 
         // 2. Filtro por Lagos / Casa
-        const matchesCasa = !casaQuery || v.casa.toLowerCase().includes(casaQuery);
+        const matchesCasa = !casaQuery || (v.casa || '').toLowerCase().includes(casaQuery);
 
         // 3. Filtro por Fecha (Día específico)
         let matchesFecha = true;
@@ -2294,7 +2616,7 @@
           const month = parseInt(m, 10);
           const year = parseInt(y, 10);
 
-          const vParts = v.fecha.split('/');
+          const vParts = (v.fecha || '').split('/');
           if (vParts.length === 3) {
             const vD = parseInt(vParts[0], 10);
             const vM = parseInt(vParts[1], 10);
@@ -2311,7 +2633,7 @@
         // 5. Filtro por Hora
         let matchesHora = true;
         if (hFiltro) {
-          const horaString = v.hora.split(':')[0];
+          const horaString = (v.hora || '').split(':')[0];
           matchesHora = horaString === hFiltro;
         }
 
@@ -2335,6 +2657,25 @@
 
       filtrarVisitas();
       toast('🧹 Filtros restablecidos');
+    }
+
+    function abrirFiltrosVisitas() {
+      const panel = document.getElementById('filtrosVisitas');
+      const backdrop = document.getElementById('filtrosBackdrop');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (backdrop) backdrop.classList.remove('hidden');
+      setTimeout(() => {
+        const input = document.getElementById('filtroTexto');
+        if (input) input.focus();
+      }, 80);
+    }
+
+    function cerrarFiltrosVisitas() {
+      const panel = document.getElementById('filtrosVisitas');
+      const backdrop = document.getElementById('filtrosBackdrop');
+      if (panel) panel.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
     }
 
     function renderListaFiltrada() {
@@ -2363,27 +2704,30 @@
           <div class="card-item flex justify-between items-start gap-4">
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="text-slate-800 text-sm font-bold tracking-tight truncate max-w-xs md:max-w-md">${v.nombre}</span>
+                <span class="text-slate-800 text-sm font-bold tracking-tight truncate max-w-xs md:max-w-md">${escaparHtml(v.nombre)}</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-semibold leading-normal ${est.bg}">
                   <span class="w-1.5 h-1.5 rounded-full ${est.dot}"></span>
-                  ${v.status}
+                  ${escaparHtml(v.status)}
                 </span>
+                ${v.preAprobado ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-100 bg-emerald-50 text-emerald-700 text-[10px] font-bold">PRE-APROBADO</span>` : ''}
               </div>
               <div class="flex flex-wrap gap-x-3 gap-y-1 text-slate-500 text-[11px] font-medium">
-                <span class="flex items-center gap-1">🏠 ${v.casa}</span>
+                <span class="flex items-center gap-1">🏠 ${escaparHtml(v.casa)}</span>
                 <span>·</span>
-                <span>🚗 ${v.vehiculo}</span>
+                <span>🚗 ${escaparHtml(v.vehiculo)}</span>
                 <span>·</span>
-                <span class="text-emerald-700 font-semibold bg-emerald-50/50 px-1.5 rounded">${v.tipo}</span>
+                <span class="text-emerald-700 font-semibold bg-emerald-50/50 px-1.5 rounded">${escaparHtml(v.tipo)}</span>
+                ${v.categoria ? `<span class="text-indigo-700 font-semibold bg-indigo-50 px-1.5 rounded">${escaparHtml(v.categoria)}</span>` : ''}
+                ${v.vigencia ? `<span class="text-slate-600 font-semibold bg-slate-100 px-1.5 rounded">${escaparHtml(v.vigencia)}${v.vigenciaFin ? ' hasta ' + escaparHtml(v.vigenciaFin) : ''}</span>` : ''}
               </div>
               <div class="text-[10px] text-slate-400 mt-2 font-medium flex items-center gap-2">
-                <span>👮 ${v.registradoPor}</span>
+                <span>👮 ${escaparHtml(v.registradoPor)}</span>
                 <span>·</span>
-                <span>Turno: ${v.turno}</span>
+                <span>Turno: ${escaparHtml(v.turno)}</span>
                 <span>·</span>
-                <span class="text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded">${v.fecha} a las ${v.hora}</span>
+                <span class="text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded">${escaparHtml(v.fecha)} a las ${escaparHtml(v.hora)}</span>
               </div>
-              ${v.motivo && v.motivo !== '-' ? `<div class="text-[11px] text-slate-400 mt-2 italic bg-slate-50 p-2 rounded-lg border border-slate-100">📝 Motivo: ${v.motivo}</div>` : ''}
+              ${v.motivo && v.motivo !== '-' ? `<div class="text-[11px] text-slate-400 mt-2 italic bg-slate-50 p-2 rounded-lg border border-slate-100">📝 Motivo: ${escaparHtml(v.motivo)}</div>` : ''}
             </div>
             
             <div class="flex flex-col sm:flex-row gap-1.5 self-center">
@@ -2400,7 +2744,37 @@
       });
     }
 
-    // ── MODAL: EDITAR REGISTRO ──
+    function renderUltimoIngreso() {
+      const el = document.getElementById('ultimoIngreso');
+      if (!el) return;
+      if (!visitas.length) {
+        el.innerHTML = '';
+        return;
+      }
+
+      const v = [...visitas].sort((a, b) => obtenerFechaObjeto(b) - obtenerFechaObjeto(a))[0];
+      el.innerHTML = `
+        <div class="rounded-2xl border-2 border-brand-emerald/40 bg-white p-5 shadow-md relative overflow-hidden">
+          <div class="absolute top-0 right-0 bg-brand-emerald text-white text-[10px] font-extrabold tracking-wider px-3 py-1 rounded-bl-xl uppercase">Último ingreso</div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-brand-emerald mb-1">Registro más reciente</div>
+          <div class="text-lg font-extrabold text-slate-900 truncate pr-24">${escaparHtml(v.nombre)}</div>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-slate-600">
+            <span class="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-100">🏠 ${escaparHtml(v.casa)}</span>
+            <span class="bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-full">${escaparHtml(v.tipo)}</span>
+            ${v.categoria ? `<span class="bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full border border-indigo-100">${escaparHtml(v.categoria)}</span>` : ''}
+            ${v.vigencia ? `<span class="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-full">${escaparHtml(v.vigencia)}${v.vigenciaFin ? ' hasta ' + escaparHtml(v.vigenciaFin) : ''}</span>` : ''}
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold bg-sky-50 text-sky-700 border-sky-100">${escaparHtml(v.status)}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-2 flex flex-wrap items-center gap-2">
+            <span>🚗 ${escaparHtml(v.vehiculo)}</span>
+            <span>·</span>
+            <span>👮 ${escaparHtml(v.registradoPor)}</span>
+            <span>·</span>
+            <span class="font-bold text-slate-700">${escaparHtml(v.fecha)} a las ${escaparHtml(v.hora)}</span>
+          </div>
+          ${v.motivo && v.motivo !== '-' ? `<div class="text-[11px] text-slate-500 mt-2 italic">📝 ${escaparHtml(v.motivo)}</div>` : ''}
+        </div>`;
+    }
     function editarVisita(id) {
       const v = visitas.find(x => x.id === id);
       if (!v) return;
@@ -2480,9 +2854,9 @@
           totalTurnoActual++;
           if (v.tipo === 'Residente') {
             countRes++;
-          } else if (v.tipo === 'Familiar') {
+          } else if (v.tipo === 'Familiar' || v.categoria === 'Familiar') {
             countFam++;
-          } else if (['Personal autorizado', 'Personal del complejo', 'Aseo', 'Inspección (Corredor)'].includes(v.tipo)) {
+          } else if (v.categoria === 'Empleado' || v.categoria === 'Visita continua' || ['Personal autorizado', 'Personal del complejo', 'Aseo', 'Inspección (Corredor)'].includes(v.tipo)) {
             countTrab++;
           } else {
             countVis++;
@@ -2640,6 +3014,7 @@
       }
 
       actualizarGraficos();
+      renderUltimoIngreso();
       filtrarVisitas();
     }
 
@@ -3210,73 +3585,36 @@
       document.getElementById('ptipo_complejo').className = tipo === 'complejo' ? 'radio-opt sel' : 'radio-opt';
       document.getElementById('p_secCasa').classList.toggle('hidden', tipo !== 'casa');
       document.getElementById('p_secComplejo').classList.toggle('hidden', tipo !== 'complejo');
-      if (tipo === 'casa') actualizarCasasPersonal();
+      if (tipo === 'casa') {
+        actualizarCasasPersonal();
+        document.getElementById('p_categoria_casa').value = 'Empleado';
+        document.getElementById('p_vigencia_casa').value = 'Permanente';
+        actualizarCategoriaPersonalCasa();
+        actualizarVigenciaPersonalCasa();
+      }
     }
 
-    function guardarPersonalCasa() {
-      const casa = document.getElementById('p_casa').value;
-      const textNom = document.getElementById('p_nombre_casa');
-      const textCarg = document.getElementById('p_cargo_casa');
-      const nombre = textNom.value.trim();
-      const cargo = textCarg.value.trim();
-
-      if (!nombre || !cargo) { toast('⚠️ Ingresa nombre completo y su función/cargo'); return; }
-
-      const btn = document.getElementById('btnGuardarPCasa');
-      const origText = btn.innerHTML;
-      btn.innerHTML = '<span class="spinner"></span> Guardando...';
-      btn.disabled = true;
-
-      const nuevo = { tipo: 'casa', casa, nombre, cargo };
-
-      database.ref('personal').push(nuevo)
-        .then(() => {
-          toast('✅ Personal de casa guardado');
-          textNom.value = '';
-          textCarg.value = '';
-          btn.innerHTML = origText;
-          btn.disabled = false;
-        })
-        .catch(err => {
-          console.error(err);
-          toastError('Error al guardar personal: ' + (err.message || err));
-          btn.innerHTML = origText;
-          btn.disabled = false;
-        });
+    function actualizarCategoriaPersonalCasa() {
+      const categoria = document.getElementById('p_categoria_casa').value;
+      const wrap = document.getElementById('p_parentesco_wrap');
+      if (wrap) wrap.classList.toggle('hidden', categoria !== 'Familiar');
     }
 
-    function guardarPersonalComplejo() {
-      const textNom = document.getElementById('p_nombre_complejo');
-      const textCarg = document.getElementById('p_cargo_complejo');
-      const textComp = document.getElementById('p_compania');
-      const nombre = textNom.value.trim();
-      const cargo = textCarg.value.trim();
-      const compania = textComp.value.trim();
+    function actualizarVigenciaPersonalCasa() {
+      const vigencia = document.getElementById('p_vigencia_casa').value;
+      const fechas = document.getElementById('p_vigencia_fechas');
+      if (fechas) fechas.classList.toggle('hidden', vigencia !== 'Por tiempo definido');
+    }
 
-      if (!nombre || !cargo) { toast('⚠️ Ingresa nombre completo y cargo'); return; }
-
-      const btn = document.getElementById('btnGuardarPComplejo');
-      const origText = btn.innerHTML;
-      btn.innerHTML = '<span class="spinner"></span> Guardando...';
-      btn.disabled = true;
-
-      const nuevo = { tipo: 'complejo', nombre, cargo, compania: compania || 'Sin especificar' };
-
-      database.ref('personal').push(nuevo)
-        .then(() => {
-          toast('✅ Personal del complejo guardado');
-          textNom.value = '';
-          textCarg.value = '';
-          textComp.value = '';
-          btn.innerHTML = origText;
-          btn.disabled = false;
-        })
-        .catch(err => {
-          console.error(err);
-          toastError('Error al guardar personal complejo: ' + (err.message || err));
-          btn.innerHTML = origText;
-          btn.disabled = false;
-        });
+    function sugerirCargoCompania() {
+      const compania = (document.getElementById('p_compania').value || '').toLowerCase();
+      const cargoInput = document.getElementById('p_cargo_complejo');
+      if (!cargoInput || cargoInput.value.trim()) return;
+      if (compania.includes('new gardens') || compania.includes('jardin')) cargoInput.value = 'Jardinería';
+      else if (compania.includes('aseo')) cargoInput.value = 'Limpieza';
+      else if (compania.includes('seguridad')) cargoInput.value = 'Seguridad';
+      else if (compania.includes('electric')) cargoInput.value = 'Electricidad';
+      else if (compania.includes('fontan')) cargoInput.value = 'Plomería';
     }
 
     // ── FUNCIONES PARA MODALES Y FAB ──
@@ -3359,9 +3697,8 @@
       if (!pestanaActiva) return;
       const id = pestanaActiva.id;
       if (id === 'residentes') abrirModal('modalAgregarLagos');
-      else if (id === 'familiares') { actualizarCasasFamiliares(); abrirModal('modalAgregarFamiliar'); }
       else if (id === 'personal') { selPersonalTipo('casa'); abrirModal('modalAgregarPersonal'); }
-      else toast('⚠️ Usa esta opción desde las pestañas Lagos, Familiares o Personal');
+      else toast('⚠️ Usa esta opción desde las pestañas Lagos o Personal autorizado');
     }
 
     function abrirModal(nombre) {
@@ -3376,20 +3713,56 @@
       if (personalTipo === 'casa') {
         const casa = document.getElementById('p_casa').value;
         const nombre = document.getElementById('p_nombre_casa').value.trim();
-        const cargo = document.getElementById('p_cargo_casa').value.trim();
+        let cargo = document.getElementById('p_cargo_casa').value.trim();
+        const categoria = document.getElementById('p_categoria_casa').value;
+        const parentesco = document.getElementById('p_parentesco_casa').value;
+        const vigencia = document.getElementById('p_vigencia_casa').value;
+        const vigenciaInicio = document.getElementById('p_vigencia_inicio').value;
+        const vigenciaFin = document.getElementById('p_vigencia_fin').value;
+
+        if (categoria === 'Familiar' && !cargo) cargo = parentesco || 'Familiar';
         if (!nombre || !cargo) { toast('⚠️ Ingresa nombre completo y su función/cargo'); return; }
-        const nuevo = { tipo: 'casa', casa, nombre, cargo };
+        if (vigencia === 'Por tiempo definido' && (!vigenciaInicio || !vigenciaFin)) {
+          toast('⚠️ Indica la fecha de inicio y fin de la autorización');
+          return;
+        }
+        if (vigencia === 'Por tiempo definido' && vigenciaFin < vigenciaInicio) {
+          toast('⚠️ La fecha final no puede ser menor a la inicial');
+          return;
+        }
+
+        const nuevo = { tipo: 'casa', casa, nombre, cargo, categoria, vigencia };
+        if (categoria === 'Familiar') nuevo.parentesco = parentesco;
+        if (vigencia === 'Por tiempo definido') {
+          nuevo.vigenciaInicio = vigenciaInicio;
+          nuevo.vigenciaFin = vigenciaFin;
+        }
+
         database.ref('personal').push(nuevo)
-          .then(() => { toast('✅ Personal de casa guardado'); document.getElementById('p_nombre_casa').value = ''; document.getElementById('p_cargo_casa').value = ''; cerrarModal('modalAgregarPersonal'); })
+          .then(() => {
+            toast('✅ Personal autorizado de la casa guardado');
+            document.getElementById('p_nombre_casa').value = '';
+            document.getElementById('p_cargo_casa').value = '';
+            document.getElementById('p_vigencia_inicio').value = '';
+            document.getElementById('p_vigencia_fin').value = '';
+            cerrarModal('modalAgregarPersonal');
+          })
           .catch(err => toastError('Error al guardar personal: ' + (err.message || err)));
       } else {
         const nombre = document.getElementById('p_nombre_complejo').value.trim();
-        const cargo = document.getElementById('p_cargo_complejo').value.trim();
+        let cargo = document.getElementById('p_cargo_complejo').value.trim();
         const compania = document.getElementById('p_compania').value.trim();
+        if (!cargo && compania.toLowerCase().includes('new gardens')) cargo = 'Jardinería';
         if (!nombre || !cargo) { toast('⚠️ Ingresa nombre completo y cargo'); return; }
-        const nuevo = { tipo: 'complejo', nombre, cargo, compania: compania || 'Sin especificar' };
+        const nuevo = { tipo: 'complejo', nombre, cargo, compania: compania || 'Sin especificar', categoria: 'Proveedor' };
         database.ref('personal').push(nuevo)
-          .then(() => { toast('✅ Personal del complejo guardado'); document.getElementById('p_nombre_complejo').value = ''; document.getElementById('p_cargo_complejo').value = ''; document.getElementById('p_compania').value = ''; cerrarModal('modalAgregarPersonal'); })
+          .then(() => {
+            toast('✅ Personal del complejo guardado');
+            document.getElementById('p_nombre_complejo').value = '';
+            document.getElementById('p_cargo_complejo').value = '';
+            document.getElementById('p_compania').value = '';
+            cerrarModal('modalAgregarPersonal');
+          })
           .catch(err => toastError('Error al guardar personal: ' + (err.message || err)));
       }
     }
@@ -3399,14 +3772,17 @@
       const query = document.getElementById('p_filtro_texto').value.toLowerCase().trim();
       const casaQuery = document.getElementById('p_filtro_casa').value;
       const tipoQuery = document.getElementById('p_filtro_tipo').value;
+      const categoriaQuery = document.getElementById('p_filtro_categoria').value;
 
-      filteredPersonal = personal.filter(p => {
-        const matchesTexto = !query || 
-          p.nombre.toLowerCase().includes(query) || 
-          p.cargo.toLowerCase().includes(query);
+      filteredPersonal = obtenerPersonalCombinado().filter(p => {
+        const matchesTexto = !query ||
+          (p.nombre || '').toLowerCase().includes(query) ||
+          (p.cargo || '').toLowerCase().includes(query) ||
+          (p.compania || '').toLowerCase().includes(query);
         const matchesCasa = !casaQuery || p.casa === casaQuery;
         const matchesTipo = !tipoQuery || p.tipo === tipoQuery;
-        return matchesTexto && matchesCasa && matchesTipo;
+        const matchesCategoria = !categoriaQuery || etiquetaCategoria(p) === categoriaQuery;
+        return matchesTexto && matchesCasa && matchesTipo && matchesCategoria;
       });
       // Ordenar numéricamente de menor a mayor
       filteredPersonal.sort((a, b) => (a.casa || '').localeCompare(b.casa || '', undefined, { numeric: true }));
@@ -3458,8 +3834,8 @@
           el.innerHTML += `
             <div class="card-item !border-0 !rounded-none !shadow-none flex justify-between items-center gap-3">
               <div>
-                <div class="text-slate-800 font-bold text-xs">${p.nombre}</div>
-                <div class="text-[11px] text-slate-500 mt-1 font-medium">🏢 ${p.compania || ''} · ${p.cargo}</div>
+                <div class="text-slate-800 font-bold text-xs">${escaparHtml(p.nombre)}</div>
+                <div class="text-[11px] text-slate-500 mt-1 font-medium">🏢 ${escaparHtml(p.compania || '')} · ${escaparHtml(p.cargo || '')} · ${escaparHtml(etiquetaCategoria(p))} · ${escaparHtml(vigenciaTexto(p))}</div>
               </div>
               <div class="flex gap-1.5 self-center">
                 <button class="text-blue-600 hover:text-white border border-blue-150 hover:bg-blue-600 font-semibold text-xs px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition" onclick="editarPersonal('${p.id}')" title="Editar Personal">
@@ -3499,9 +3875,9 @@
             el.innerHTML += `
               <div class="card-item !border-0 !rounded-none !shadow-none flex justify-between items-center gap-3">
                 <div>
-                  <div class="text-slate-800 font-bold text-xs">${p.nombre}</div>
-                  <div class="text-[11px] text-slate-500 mt-1 font-medium">${p.cargo}</div>
-                </div>
+                <div class="text-slate-800 font-bold text-xs">${escaparHtml(p.nombre)}</div>
+                <div class="text-[11px] text-slate-500 mt-1 font-medium">${escaparHtml(p.cargo || '')} · ${escaparHtml(etiquetaCategoria(p))} · ${escaparHtml(vigenciaTexto(p))}</div>
+              </div>
                 <div class="flex gap-1.5 self-center">
                   <button class="text-blue-600 hover:text-white border border-blue-150 hover:bg-blue-600 font-semibold text-xs px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition" onclick="editarPersonal('${p.id}')" title="Editar Personal">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -3520,6 +3896,10 @@
     }
 
     function eliminarPersonal(id) {
+      if (String(id).startsWith('fam_')) {
+        eliminarFamiliar(String(id).replace('fam_', ''));
+        return;
+      }
       if (!confirm('¿Deseas eliminar este registro de personal?')) return;
       database.ref('personal/' + id).remove()
         .then(() => toast('🗑️ Personal eliminado'))
@@ -3527,12 +3907,19 @@
     }
 
     function editarPersonal(id) {
-      const p = personal.find(x => x.id === id);
+      let p = null;
+      if (String(id).startsWith('fam_')) {
+        p = obtenerPersonalCombinado().find(x => String(x.id) === String(id));
+        _editandoFamiliarLegacyId = String(id).replace('fam_', '');
+      } else {
+        p = personal.find(x => x.id === id);
+        _editandoFamiliarLegacyId = null;
+      }
       if (!p) return;
 
       document.getElementById('edit_p_id').value = id;
       document.getElementById('edit_p_nombre').value = p.nombre;
-      document.getElementById('edit_p_cargo').value = p.cargo;
+      document.getElementById('edit_p_cargo').value = p.cargo || '';
 
       const casaFields = document.getElementById('edit_p_casa_fields');
       const complejoFields = document.getElementById('edit_p_complejo_fields');
@@ -3545,6 +3932,11 @@
           ? [...new Set(residentes.map(r => r.lago))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
           : [...Array(30)].map((_, i) => `Lagos ${String(i + 1).padStart(2, '0')}`);
         casaSelect.innerHTML = opciones.map(c => `<option ${c === p.casa ? 'selected' : ''}>${c}</option>`).join('');
+        document.getElementById('edit_p_categoria').value = etiquetaCategoria(p);
+        document.getElementById('edit_p_parentesco').value = p.parentesco || '';
+        document.getElementById('edit_p_vigencia').value = p.vigencia || 'Permanente';
+        document.getElementById('edit_p_vigencia_inicio').value = p.vigenciaInicio || '';
+        document.getElementById('edit_p_vigencia_fin').value = p.vigenciaFin || '';
       } else { // complejo
         casaFields.classList.add('hidden');
         complejoFields.classList.remove('hidden');
@@ -3556,11 +3948,13 @@
 
     function cerrarModalEditarPersonal() {
       document.getElementById('modalEditarPersonal').classList.add('hidden');
+      _editandoFamiliarLegacyId = null;
     }
 
     function guardarEdicionPersonal() {
       const id = document.getElementById('edit_p_id').value;
-      const p = personal.find(x => x.id === id);
+      const esLegacy = !!_editandoFamiliarLegacyId;
+      const p = esLegacy ? { tipo: 'casa' } : personal.find(x => x.id === id);
       if (!p) return;
 
       const editData = {
@@ -3571,15 +3965,29 @@
 
       if (p.tipo === 'casa') {
         editData.casa = document.getElementById('edit_p_casa').value;
+        editData.categoria = document.getElementById('edit_p_categoria').value;
+        editData.parentesco = document.getElementById('edit_p_parentesco').value;
+        editData.vigencia = document.getElementById('edit_p_vigencia').value;
+        editData.vigenciaInicio = document.getElementById('edit_p_vigencia_inicio').value;
+        editData.vigenciaFin = document.getElementById('edit_p_vigencia_fin').value;
+        if (!editData.cargo && editData.categoria === 'Familiar') editData.cargo = editData.parentesco || 'Familiar';
       } else {
         editData.compania = document.getElementById('edit_p_compania').value.trim();
+        editData.categoria = 'Proveedor';
       }
 
       if (!editData.nombre || !editData.cargo) { toast('⚠️ El nombre y el cargo son obligatorios.'); return; }
+      if (editData.vigencia === 'Por tiempo definido' && (!editData.vigenciaInicio || !editData.vigenciaFin)) {
+        toast('⚠️ Indica la fecha de inicio y fin de la autorización');
+        return;
+      }
 
-      database.ref('personal/' + id).update(editData)
+      const ref = esLegacy ? database.ref('personal') : database.ref('personal/' + id);
+      const operacion = esLegacy ? ref.push(editData) : ref.update(editData);
+
+      operacion
         .then(() => {
-          toast('✅ Registro de personal actualizado');
+          toast(esLegacy ? '✅ Familiar migrado a Personal autorizado' : '✅ Registro de personal actualizado');
           cerrarModalEditarPersonal();
         })
         .catch(err => {
@@ -3654,29 +4062,33 @@
         v.hora,
         v.nombre,
         v.tipo,
+        v.categoria || '-',
         v.casa,
         v.vehiculo,
         v.motivo,
+        v.vigencia ? (v.vigencia + (v.vigenciaFin ? ' hasta ' + v.vigenciaFin : '')) : '-',
         v.status
       ]);
 
       doc.autoTable({
-        head: [['Fecha', 'Hora', 'Nombre del Visitante', 'Tipo de Ingreso', 'Lagos/Casa', 'Vehículo', 'Motivo', 'Status']],
+        head: [['Fecha', 'Hora', 'Nombre del Visitante', 'Tipo de Ingreso', 'Categoría', 'Lagos/Casa', 'Vehículo', 'Motivo', 'Vigencia', 'Status']],
         body: rows,
         startY: 38,
         theme: 'grid',
-        styles: { fontSize: 7, font: 'helvetica', cellPadding: 2 },
+        styles: { fontSize: 6, font: 'helvetica', cellPadding: 1.5 },
         headStyles: { fillColor: [5, 14, 12], textColor: [255, 255, 255], fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [248, 250, 252] },
         columnStyles: {
-          0: { cellWidth: 16 },
-          1: { cellWidth: 11 },
-          2: { cellWidth: 32 },
-          3: { cellWidth: 26 },
-          4: { cellWidth: 20 },
-          5: { cellWidth: 18 },
-          6: { cellWidth: 35 },
-          7: { cellWidth: 24 }
+          0: { cellWidth: 14 },
+          1: { cellWidth: 9 },
+          2: { cellWidth: 24 },
+          3: { cellWidth: 17 },
+          4: { cellWidth: 16 },
+          5: { cellWidth: 14 },
+          6: { cellWidth: 11 },
+          7: { cellWidth: 25 },
+          8: { cellWidth: 26 },
+          9: { cellWidth: 22 }
         }
       });
 
@@ -3846,19 +4258,30 @@
       const rows = filteredPersonal.map(p => [
         p.nombre,
         p.tipo === 'casa' ? 'De la Casa' : 'Del Complejo',
+        etiquetaCategoria(p),
         p.tipo === 'casa' ? p.casa : 'N/A',
         p.cargo,
-        p.tipo === 'complejo' ? p.compania : 'N/A'
+        vigenciaTexto(p),
+        p.tipo === 'complejo' ? (p.compania || 'N/A') : 'N/A'
       ]);
 
       doc.autoTable({
-        head: [['Nombre Completo', 'Tipo de Personal', 'Lagos / Casa', 'Cargo / Función', 'Compañía / Contratista']],
+        head: [['Nombre Completo', 'Tipo de Personal', 'Categoría', 'Lagos / Casa', 'Cargo / Función', 'Vigencia / Ingreso', 'Compañía / Contratista']],
         body: rows,
         startY: 38,
         theme: 'grid',
-        styles: { fontSize: 8, font: 'helvetica', cellPadding: 2 },
+        styles: { fontSize: 7, font: 'helvetica', cellPadding: 1.5 },
         headStyles: { fillColor: [5, 14, 12], textColor: [255, 255, 255], fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [248, 250, 252] }
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { cellWidth: 38 },
+          1: { cellWidth: 18 },
+          2: { cellWidth: 18 },
+          3: { cellWidth: 20 },
+          4: { cellWidth: 28 },
+          5: { cellWidth: 38 },
+          6: { cellWidth: 22 }
+        }
       });
 
       const nombreArchivo = `Reporte_Personal_Autorizado_${fechaStr.replace(/\//g, '-')}.pdf`;
