@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiniela2026-v4';
+const CACHE_NAME = 'quiniela2026-v5';
 const URLS = ['/'];
 
 self.addEventListener('install', e => {
