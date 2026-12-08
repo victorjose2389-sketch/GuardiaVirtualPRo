@@ -707,6 +707,7 @@
                   <label class="lbl">Vehículo</label>
                   <select id="vehiculo" class="inp">
                     <option>A pie</option>
+                    <option>Auto</option>
                     <option>Motor</option>
                     <option>Sedan</option>
                     <option>SUV</option>
@@ -1241,17 +1242,47 @@
             <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 border-b border-slate-100 pb-2">
               Lagos Registrados</div>
             
-            <!-- FILTRO DE BUSQUEDA EN RESIDENTES -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <label class="lbl !mt-0">Filtro de búsqueda rápida (Lagos, Titular o Teléfono)</label>
-              <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <div class="flex justify-end">
+              <button onclick="abrirFiltrosResidentes()"
+                class="bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition duration-150 shadow-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Buscar</span>
+              </button>
+            </div>
+
+            <!-- Filtros flotantes Residentes -->
+            <div id="filtrosResidentesBackdrop" onclick="cerrarFiltrosResidentes()"
+              class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40"></div>
+            <div id="filtrosResidentes"
+              class="hidden fixed inset-x-3 bottom-24 z-50 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xl max-h-[72vh] overflow-y-auto">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-brand-emerald">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                   </svg>
-                </span>
-                <input id="r_filtro_texto" oninput="filtrarResidentes()" placeholder="Buscar residente o número de casa..." class="inp pl-9 !py-2.5">
+                  <span>Buscar Lagos</span>
+                </div>
+                <button onclick="cerrarFiltrosResidentes()" class="text-slate-400 hover:text-slate-700 font-bold text-base transition">✕</button>
+              </div>
+              <div>
+                <label class="lbl !mt-0">Filtro de búsqueda rápida (Lagos, Titular o Teléfono)</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                  </span>
+                  <input id="r_filtro_texto" oninput="filtrarResidentes()" placeholder="Buscar residente o número de casa..." class="inp pl-9 !py-2.5">
+                </div>
+              </div>
+              <div class="flex gap-3 mt-4 pt-3 border-t border-slate-100">
+                <button onclick="limpiarFiltrosResidentes()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition">Limpiar</button>
+                <button onclick="cerrarFiltrosResidentes()" class="flex-1 bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs py-2.5 rounded-xl transition shadow-sm">Aplicar</button>
               </div>
             </div>
 
@@ -1267,17 +1298,47 @@
             <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 border-b border-slate-100 pb-2">
               Familiares Registrados</div>
 
-            <!-- FILTROS DE BUSQUEDA EN FAMILIARES -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <div>
-                <label class="lbl !mt-0">Familiar (Nombre)</label>
-                <input id="f_filtro_nombre" oninput="filtrarFamiliares()" placeholder="Ej: Pedro..." class="inp !py-2">
+            <div class="flex justify-end">
+              <button onclick="abrirFiltrosFamiliares()"
+                class="bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition duration-150 shadow-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Buscar</span>
+              </button>
+            </div>
+
+            <!-- Filtros flotantes Familiares -->
+            <div id="filtrosFamiliaresBackdrop" onclick="cerrarFiltrosFamiliares()"
+              class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40"></div>
+            <div id="filtrosFamiliares"
+              class="hidden fixed inset-x-3 bottom-24 z-50 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xl max-h-[72vh] overflow-y-auto">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-brand-emerald">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>Buscar Familiares</span>
+                </div>
+                <button onclick="cerrarFiltrosFamiliares()" class="text-slate-400 hover:text-slate-700 font-bold text-base transition">✕</button>
               </div>
-              <div>
-                <label class="lbl !mt-0">Filtrar por Lagos / Casa</label>
-                <select id="f_filtro_casa" onchange="filtrarFamiliares()" class="inp !py-2">
-                  <option value="">Todas las casas</option>
-                </select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="lbl !mt-0">Familiar (Nombre)</label>
+                  <input id="f_filtro_nombre" oninput="filtrarFamiliares()" placeholder="Ej: Pedro..." class="inp !py-2">
+                </div>
+                <div>
+                  <label class="lbl !mt-0">Filtrar por Lagos / Casa</label>
+                  <select id="f_filtro_casa" onchange="filtrarFamiliares()" class="inp !py-2">
+                    <option value="">Todas las casas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex gap-3 mt-4 pt-3 border-t border-slate-100">
+                <button onclick="limpiarFiltrosFamiliares()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition">Limpiar</button>
+                <button onclick="cerrarFiltrosFamiliares()" class="flex-1 bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs py-2.5 rounded-xl transition shadow-sm">Aplicar</button>
               </div>
             </div>
 
@@ -1304,35 +1365,65 @@
               </button>
             </div>
 
-            <!-- FILTROS DE BUSQUEDA EN PERSONAL (CASAS Y COMPLEJO) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-              <div>
-                <label class="lbl !mt-0">Buscar por nombre / cargo</label>
-                <input id="p_filtro_texto" oninput="filtrarPersonal()" placeholder="Ej: Candy..." class="inp !py-2">
+            <div class="flex justify-end">
+              <button onclick="abrirFiltrosPersonal()"
+                class="bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition duration-150 shadow-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Buscar</span>
+              </button>
+            </div>
+
+            <!-- Filtros flotantes Personal autorizado -->
+            <div id="filtrosPersonalBackdrop" onclick="cerrarFiltrosPersonal()"
+              class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40"></div>
+            <div id="filtrosPersonal"
+              class="hidden fixed inset-x-3 bottom-24 z-50 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xl max-h-[72vh] overflow-y-auto">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-brand-emerald">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>Buscar Personal autorizado</span>
+                </div>
+                <button onclick="cerrarFiltrosPersonal()" class="text-slate-400 hover:text-slate-700 font-bold text-base transition">✕</button>
               </div>
-              <div>
-                <label class="lbl !mt-0">Lagos / Casa</label>
-                <select id="p_filtro_casa" onchange="filtrarPersonal()" class="inp !py-2">
-                  <option value="">Todas las casas</option>
-                </select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="lbl !mt-0">Buscar por nombre / cargo</label>
+                  <input id="p_filtro_texto" oninput="filtrarPersonalDebounced()" placeholder="Ej: Candy..." class="inp !py-2">
+                </div>
+                <div>
+                  <label class="lbl !mt-0">Lagos / Casa</label>
+                  <select id="p_filtro_casa" onchange="filtrarPersonalDebounced()" class="inp !py-2">
+                    <option value="">Todas las casas</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl !mt-0">Tipo de personal</label>
+                  <select id="p_filtro_tipo" onchange="filtrarPersonalDebounced()" class="inp !py-2">
+                    <option value="">Todos los tipos</option>
+                    <option value="casa">🏠 De la Casa</option>
+                    <option value="complejo">🏢 Del Complejo</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl !mt-0">Categoría</label>
+                  <select id="p_filtro_categoria" onchange="filtrarPersonalDebounced()" class="inp !py-2">
+                    <option value="">Todas las categorías</option>
+                    <option value="Empleado">Empleado</option>
+                    <option value="Familiar">Familiar</option>
+                    <option value="Visita continua">Visita continua</option>
+                    <option value="Proveedor">Proveedor del complejo</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label class="lbl !mt-0">Tipo de personal</label>
-                <select id="p_filtro_tipo" onchange="filtrarPersonal()" class="inp !py-2">
-                  <option value="">Todos los tipos</option>
-                  <option value="casa">🏠 De la Casa</option>
-                  <option value="complejo">🏢 Del Complejo</option>
-                </select>
-              </div>
-              <div>
-                <label class="lbl !mt-0">Categoría</label>
-                <select id="p_filtro_categoria" onchange="filtrarPersonal()" class="inp !py-2">
-                  <option value="">Todas las categorías</option>
-                  <option value="Empleado">Empleado</option>
-                  <option value="Familiar">Familiar</option>
-                  <option value="Visita continua">Visita continua</option>
-                  <option value="Proveedor">Proveedor del complejo</option>
-                </select>
+              <div class="flex gap-3 mt-4 pt-3 border-t border-slate-100">
+                <button onclick="limpiarFiltrosPersonal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition">Limpiar</button>
+                <button onclick="cerrarFiltrosPersonal()" class="flex-1 bg-brand-emerald hover:bg-brand-emeraldHover text-white font-bold text-xs py-2.5 rounded-xl transition shadow-sm">Aplicar</button>
               </div>
             </div>
 
@@ -1603,6 +1694,7 @@
             <label class="lbl">Vehículo</label>
             <select id="edit_vehiculo" class="inp">
               <option>A pie</option>
+              <option>Auto</option>
               <option>Motor</option>
               <option>Sedan</option>
               <option>SUV</option>
@@ -2223,9 +2315,10 @@
       if (pestana === 'visitas') render();
       if (pestana === 'estadisticas') render();
       if (pestana === 'reportes') renderReportes();
-      if (pestana === 'residentes') renderResidentes();
-      if (pestana === 'familiares') { actualizarCasasFamiliares(); renderFamiliares(); }
-      if (pestana === 'personal') { selPersonalTipo('casa'); renderPersonal(); }
+      // Render diferido para que la pestaña abra más suave (especialmente en móviles)
+      if (pestana === 'residentes') requestAnimationFrame(() => renderResidentes());
+      if (pestana === 'familiares') requestAnimationFrame(() => { actualizarCasasFamiliares(); renderFamiliares(); });
+      if (pestana === 'personal') requestAnimationFrame(() => { selPersonalTipo('casa'); renderPersonal(); });
     }
 
     function cerrarSesion() {
@@ -2576,7 +2669,7 @@
         vigenciaFin = p.vigenciaFin || '';
         cargo = p.cargo || '';
         statusVal = 'En lista autorizada';
-        vehiculoVal = 'A pie';
+        vehiculoVal = 'Auto';
       } else if (esComplejo) {
         if (!_personalComplejoSel) { toast('⚠️ Selecciona la persona del complejo'); return; }
         const p = _personalComplejoSel;
@@ -2587,12 +2680,12 @@
         cargo = p.cargo || '';
         compania = p.compania || '';
         statusVal = 'En lista autorizada';
-        vehiculoVal = 'A pie';
+        vehiculoVal = 'Auto';
       } else if (esPreaprobadoSimple) {
         nombreVal = tipo; // Seguridad preventiva / Aseo
         casaVal = 'Área común';
         statusVal = 'Preaprobado';
-        vehiculoVal = 'A pie';
+        vehiculoVal = 'Auto';
         motivoVal = tipo === 'Aseo' ? 'Aseo' : 'Seguridad preventiva';
       } else if (esResidente) {
         const usaLista = !document.getElementById('listaPersonas').classList.contains('hidden');
@@ -2601,7 +2694,7 @@
           : document.getElementById('nombre').value.trim();
         casaVal = formatearLago(document.getElementById('casaLibre').value.trim());
         statusVal = 'Residente';
-        vehiculoVal = 'A pie';
+        vehiculoVal = 'Auto';
         motivoVal = 'Entrada de residente';
       } else if (esUberDelivery) {
         nombreVal = document.getElementById('nombre').value.trim();
@@ -2786,6 +2879,80 @@
       const backdrop = document.getElementById('filtrosBackdrop');
       if (panel) panel.classList.add('hidden');
       if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    // --- Filtros flotantes Residentes ---
+    function abrirFiltrosResidentes() {
+      const panel = document.getElementById('filtrosResidentes');
+      const backdrop = document.getElementById('filtrosResidentesBackdrop');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (backdrop) backdrop.classList.remove('hidden');
+      setTimeout(() => { const i = document.getElementById('r_filtro_texto'); if (i) i.focus(); }, 80);
+    }
+    function cerrarFiltrosResidentes() {
+      const panel = document.getElementById('filtrosResidentes');
+      const backdrop = document.getElementById('filtrosResidentesBackdrop');
+      if (panel) panel.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+    function limpiarFiltrosResidentes() {
+      const i = document.getElementById('r_filtro_texto');
+      if (i) i.value = '';
+      filtrarResidentes();
+      toast('Filtros restablecidos');
+    }
+
+    // --- Filtros flotantes Familiares ---
+    function abrirFiltrosFamiliares() {
+      const panel = document.getElementById('filtrosFamiliares');
+      const backdrop = document.getElementById('filtrosFamiliaresBackdrop');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (backdrop) backdrop.classList.remove('hidden');
+      setTimeout(() => { const i = document.getElementById('f_filtro_nombre'); if (i) i.focus(); }, 80);
+    }
+    function cerrarFiltrosFamiliares() {
+      const panel = document.getElementById('filtrosFamiliares');
+      const backdrop = document.getElementById('filtrosFamiliaresBackdrop');
+      if (panel) panel.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+    function limpiarFiltrosFamiliares() {
+      const n = document.getElementById('f_filtro_nombre');
+      const c = document.getElementById('f_filtro_casa');
+      if (n) n.value = '';
+      if (c) c.value = '';
+      filtrarFamiliares();
+      toast('Filtros restablecidos');
+    }
+
+    // --- Filtros flotantes Personal autorizado ---
+    function abrirFiltrosPersonal() {
+      const panel = document.getElementById('filtrosPersonal');
+      const backdrop = document.getElementById('filtrosPersonalBackdrop');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      if (backdrop) backdrop.classList.remove('hidden');
+      setTimeout(() => { const i = document.getElementById('p_filtro_texto'); if (i) i.focus(); }, 80);
+    }
+    function cerrarFiltrosPersonal() {
+      const panel = document.getElementById('filtrosPersonal');
+      const backdrop = document.getElementById('filtrosPersonalBackdrop');
+      if (panel) panel.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+    function limpiarFiltrosPersonal() {
+      ['p_filtro_texto','p_filtro_casa','p_filtro_tipo','p_filtro_categoria'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      filtrarPersonal();
+      toast('Filtros restablecidos');
+    }
+    let _personalFiltroTimer = null;
+    function filtrarPersonalDebounced() {
+      clearTimeout(_personalFiltroTimer);
+      _personalFiltroTimer = setTimeout(() => filtrarPersonal(), 120);
     }
 
     function renderListaFiltrada() {
@@ -3436,7 +3603,8 @@
       renderListaResidentesFiltrada();
     }
 
-    function renderResidentes() {
+    function renderResidentes(force) {
+      if (!force && document.getElementById('residentes')?.classList.contains('hidden')) return;
       filtrarResidentes();
     }
 
@@ -3593,7 +3761,8 @@
       if (valPrevio && opciones.includes(valPrevio)) sel.value = valPrevio;
     }
 
-    function renderFamiliares() {
+    function renderFamiliares(force) {
+      if (!force && document.getElementById('familiares')?.classList.contains('hidden')) return;
       actualizarFiltrosFamiliares();
       filtrarFamiliares();
     }
@@ -3962,7 +4131,8 @@
       if (valPrevio && opciones.includes(valPrevio)) sel.value = valPrevio;
     }
 
-    function renderPersonal() {
+    function renderPersonal(force) {
+      if (!force && document.getElementById('personal')?.classList.contains('hidden')) return;
       actualizarFiltrosPersonal();
       filtrarPersonal();
     }
@@ -4473,3 +4643,4 @@
 </body>
 
 </html>
+
